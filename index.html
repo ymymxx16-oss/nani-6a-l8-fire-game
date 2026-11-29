@@ -1,0 +1,2727 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>飢渴好「火」伴 3D 方塊世界｜115上南一六上國語第八課 RPG</title>
+  <meta name="description" content="115上學期國小六年級南一版國語第八課《飢渴好「火」伴》3D Minecraft 方塊風格 RPG 學習網站：包含第一／第三人稱 3D 方塊荒野探索、高速刺激 3D 極速閃電跑酷、布萊恩實境生火模擬器、19生字手寫練功與五大頭目回合制戰鬥。" />
+  <style>
+    :root {
+      --bg-canvas: #F3ECE0;
+      --bg-surface: #FFFDF8;
+      --bg-subtle: #E8DEC9;
+      --bg-pine-soft: #E1EFE7;
+      --bg-ember-soft: #FDEEE2;
+      --bg-gold-soft: #FDF5DE;
+
+      --ink-primary: #1A2620;
+      --ink-secondary: #46574E;
+      --ink-muted: #708077;
+
+      --pine-800: #14382A;
+      --pine-700: #1D4D3B;
+      --pine-600: #28654E;
+      --pine-500: #367E63;
+
+      --ember-700: #A5380C;
+      --ember-600: #CA4B16;
+      --ember-500: #E36328;
+      --ember-400: #F49040;
+      --gold-600: #B77A0A;
+      --gold-500: #DF9E1A;
+      --gold-400: #F6C245;
+
+      --success-bg: #E2F4EA;
+      --success-ink: #16653E;
+      --error-bg: #FCEBE8;
+      --error-ink: #B33322;
+
+      --border-warm: #DED1BA;
+      --border-strong: #C2B093;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-card: 0 8px 22px rgba(26, 38, 32, 0.08), 0 2px 5px rgba(26, 38, 32, 0.05);
+
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", -apple-system, sans-serif;
+      --font-serif: "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif TC", "Songti TC", Georgia, serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 12% 4%, rgba(244, 144, 64, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(29, 77, 59, 0.09) 0%, transparent 44%);
+    }
+
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--ember-400); outline-offset: 2px; }
+
+    /* ==================== TOPBAR ==================== */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(243, 236, 224, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--border-warm);
+    }
+
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(155deg, #5AA646 0%, #3E7B33 50%, #7C5331 50%, #5B3A20 100%);
+      border: 2px solid #2A4922; border-bottom: 4px solid #3C2412;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(26, 38, 32, 0.22); flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 900; display: block; line-height: 1.2; }
+    .brand-sub { font-size: 11.5px; color: var(--ink-secondary); display: block; font-weight: 700; }
+
+    .nav-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-pill {
+      padding: 7px 12px; border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm); border-bottom: 3px solid var(--border-strong);
+      font-size: 13px; font-weight: 800; color: var(--ink-primary);
+      display: inline-flex; align-items: center; gap: 4px;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .nav-pill:hover { background: var(--bg-pine-soft); transform: translateY(-1px); }
+    .nav-pill.active {
+      background: var(--pine-700); color: #FFFDF8;
+      border-color: var(--pine-700); border-bottom-color: var(--pine-800);
+    }
+    .nav-pill.hot {
+      background: linear-gradient(180deg, #FCE7D2, #F9D4B0);
+      border-color: var(--ember-400); border-bottom-color: var(--ember-600);
+      color: var(--ember-700);
+    }
+    .nav-pill.hot.active {
+      background: linear-gradient(180deg, var(--ember-500), var(--ember-600));
+      color: #FFFDF8; border-color: var(--ember-700);
+    }
+
+    /* Tactile Voxel-Bevel Buttons */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 20px; border-radius: 12px;
+      background: linear-gradient(180deg, var(--ember-500), var(--ember-600));
+      border-bottom: 4px solid var(--ember-700);
+      color: #FFFDF8; font-size: 14px; font-weight: 800;
+      box-shadow: 0 5px 14px rgba(202, 75, 22, 0.28);
+      transition: transform 0.12s ease;
+    }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    .btn-pine {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 9px 18px; border-radius: 12px;
+      background: linear-gradient(180deg, var(--pine-600), var(--pine-700));
+      border-bottom: 4px solid var(--pine-800);
+      color: #FFFDF8; font-size: 14px; font-weight: 800;
+      transition: transform 0.12s ease;
+    }
+    .btn-pine:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-pine:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 12px;
+      background: var(--bg-subtle); border-bottom: 3px solid var(--border-strong);
+      color: var(--ink-primary); font-size: 13px; font-weight: 800;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #DFD2B8; transform: translateY(-1px); }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ==================== LAYOUT ==================== */
+    .main-wrap { max-width: 1180px; margin: 0 auto; padding: 14px 16px 56px; }
+    .view-section { display: none; animation: fadeUp 0.22s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ==================== RPG HUD ==================== */
+    .rpg-hud {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FAF3E5 100%);
+      border: 1px solid var(--border-warm); border-bottom: 4px solid var(--border-strong);
+      border-radius: var(--radius-md); padding: 11px 16px;
+      box-shadow: var(--shadow-card); margin-bottom: 14px;
+      display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+    }
+
+    .hero-badge { display: flex; align-items: center; gap: 10px; }
+    .hero-avatar {
+      width: 48px; height: 48px; border-radius: 10px;
+      background: #D9EDE2; border: 2px solid var(--pine-700); border-bottom: 4px solid var(--pine-800);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    .lv-tag {
+      display: inline-block; background: var(--pine-700); color: #FFFDF8;
+      font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 6px; margin-left: 4px;
+    }
+
+    .hud-bars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .meter-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 4px; color: var(--ink-secondary); }
+    .bar-track { height: 11px; border-radius: 6px; background: #E2D7C3; box-shadow: inset 0 2px 3px rgba(0,0,0,0.14); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 6px; transition: width 0.3s ease; position: relative; }
+    .bar-fill::after { content: ""; position: absolute; top: 1px; left: 3px; right: 3px; height: 3px; border-radius: 4px; background: rgba(255,255,255,0.35); }
+    .bar-fill.hp { background: linear-gradient(90deg, #E85E52, #C5362A); }
+    .bar-fill.sp { background: linear-gradient(90deg, #F7BA41, #DC7B19); }
+    .bar-fill.exp { background: linear-gradient(90deg, #42A376, #216E49); }
+
+    .hud-bag { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .bag-btn {
+      display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 10px;
+      background: var(--bg-surface); border: 1px solid var(--border-warm); border-bottom: 3px solid var(--border-strong);
+      font-size: 12px; font-weight: 800; transition: all 0.14s ease;
+    }
+    .bag-btn:hover { background: var(--bg-ember-soft); border-color: var(--ember-400); transform: translateY(-1px); }
+
+    /* ==================== 3D VOXEL WORLD LAYOUT ==================== */
+    .rpg-layout { display: grid; grid-template-columns: 1fr 315px; gap: 16px; align-items: start; }
+
+    .map-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm); border-bottom: 4px solid var(--border-strong);
+      border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-card);
+    }
+
+    .viewport-3d {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #6DB5E0;
+      border: 3px solid #223A2E;
+      box-shadow: 0 8px 24px rgba(26, 38, 32, 0.2);
+      touch-action: none;
+    }
+
+    #voxel-canvas { display: block; width: 100%; height: auto; cursor: grab; }
+    #voxel-canvas:active { cursor: grabbing; }
+
+    .viewport-overlay-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; gap: 8px;
+    }
+
+    .hud-chip-3d {
+      pointer-events: auto;
+      background: rgba(18, 28, 24, 0.78);
+      backdrop-filter: blur(6px);
+      color: #FFFDF8;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.18);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-prompt-bar {
+      margin-top: 12px; padding: 12px 15px; border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #FBF6EC, #F2E9D7);
+      border: 1px solid var(--border-warm);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+
+    .controls-3d-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 10px; flex-wrap: wrap;
+    }
+
+    .ctrl-cluster { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .dpad-btn {
+      min-width: 38px; height: 36px; padding: 0 10px;
+      background: var(--bg-subtle); border: 1px solid var(--border-strong); border-bottom: 3px solid #B09D7E;
+      border-radius: 9px; font-size: 13px; font-weight: 900;
+      display: inline-flex; align-items: center; justify-content: center; user-select: none; touch-action: manipulation;
+    }
+    .dpad-btn:active { background: var(--ember-500); color: #FFF; transform: translateY(1px); }
+
+    .quest-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-warm); border-bottom: 4px solid var(--border-strong);
+      border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column; gap: 11px;
+    }
+
+    .quest-list { display: flex; flex-direction: column; gap: 6px; }
+    .quest-row {
+      width: 100%; text-align: left; padding: 8px 11px; border-radius: 11px;
+      background: var(--bg-canvas); border: 1px solid var(--border-warm); border-bottom: 2px solid var(--border-strong);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; transition: all 0.14s ease;
+    }
+    .quest-row:hover { border-color: var(--ember-400); background: #FFFDF8; transform: translateX(2px); }
+    .quest-row.cleared { background: var(--success-bg); border-color: #9DD6B8; }
+    .q-stars { font-size: 12px; color: #D4C8B4; letter-spacing: 1px; white-space: nowrap; }
+    .q-stars .lit { color: var(--gold-500); }
+
+    .log-box {
+      background: linear-gradient(180deg, #1B2822, #141F1A);
+      color: #EAE4D8; border-radius: 11px; padding: 9px 11px;
+      font-size: 12px; line-height: 1.5; max-height: 104px; overflow-y: auto; border: 1px solid #2D4237;
+    }
+    .log-box div { margin-bottom: 3px; }
+    .log-box div:last-child { margin-bottom: 0; color: #F7CA63; font-weight: 700; }
+
+    /* ==================== ⚡ 3D SPEED RUNNER VIEW ==================== */
+    .runner-stage {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #142228;
+      border: 3px solid #233B34;
+      box-shadow: 0 12px 30px rgba(20, 34, 40, 0.25);
+      touch-action: none;
+      min-height: 360px;
+      display: flex;
+      align-items: stretch;
+    }
+
+    #runner-canvas { display: block; width: 100%; height: auto; min-height: 360px; object-fit: cover; cursor: pointer; }
+
+    .runner-question-banner {
+      position: absolute;
+      top: 23%; left: 50%; transform: translateX(-50%);
+      width: min(94%, 640px);
+      background: rgba(16, 27, 22, 0.9);
+      backdrop-filter: blur(8px);
+      border: 2.5px solid var(--gold-400);
+      border-radius: 16px;
+      padding: 10px 14px 9px;
+      color: #FFFDF8;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      display: none;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .runner-question-banner.show { display: block; animation: fadeUp 0.16s ease; }
+    .rq-title { font-size: 17px; font-weight: 900; line-height: 1.35; margin-bottom: 8px; color: #FFF9E6; }
+    .rq-lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 7px; }
+    .rq-opt {
+      padding: 6px 6px; border-radius: 10px;
+      background: rgba(255, 253, 248, 0.14);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      font-size: 14px; font-weight: 900; color: #FFFDF8;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+    .rq-opt small { display: block; font-size: 10.5px; opacity: 0.78; font-weight: 700; }
+    .rq-opt.selected {
+      background: linear-gradient(180deg, #F6C245, #DF9418);
+      border-color: #FFFDF8;
+      color: #1B2620;
+      transform: scale(1.05);
+      box-shadow: 0 0 14px rgba(246, 194, 69, 0.55);
+    }
+    .rq-timer-track { height: 5px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden; }
+    .rq-timer-fill { height: 100%; background: linear-gradient(90deg, #7BF1A8, #FFD166, #F28B3C); transition: width 0.08s linear; }
+
+    .runner-hud-bar {
+      position: absolute;
+      top: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none; flex-wrap: wrap;
+    }
+
+    .runner-overlay-card {
+      position: absolute; inset: 0;
+      background: rgba(15, 25, 22, 0.76);
+      backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+      z-index: 6;
+    }
+    .runner-overlay-inner {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-warm); border-bottom: 5px solid var(--border-strong);
+      border-radius: 18px; padding: 16px 20px; max-width: 460px; width: 100%;
+      max-height: 100%; overflow-y: auto; text-align: center;
+      margin: auto;
+    }
+
+    .runner-pad {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 12px;
+    }
+    .runner-pad-btn {
+      padding: 14px; border-radius: 14px;
+      background: var(--bg-subtle); border: 2px solid var(--border-strong); border-bottom: 4px solid #A89678;
+      font-size: 16px; font-weight: 900; color: var(--ink-primary);
+      user-select: none; touch-action: manipulation;
+    }
+    .runner-pad-btn:active { background: var(--ember-500); color: #FFF; transform: translateY(1px); }
+
+    /* ==================== FIRE SIMULATOR ==================== */
+    .fire-sim-wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+    .hearth-stage { position: relative; border-radius: 18px; overflow: hidden; background: #172320; border: 3px solid #2C3D36; box-shadow: 0 10px 26px rgba(26,38,32,0.2); }
+    #fire-sim-canvas { display: block; width: 100%; height: auto; }
+    .fire-sim-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .sim-step-chip { text-align: center; padding: 7px 6px; border-radius: 10px; font-size: 12px; font-weight: 800; background: var(--bg-canvas); border: 1px solid var(--border-warm); color: var(--ink-muted); }
+    .sim-step-chip.active { background: var(--bg-ember-soft); border-color: var(--ember-500); color: var(--ember-600); }
+    .sim-step-chip.done { background: var(--success-bg); border-color: var(--success-ink); color: var(--success-ink); }
+    .sim-panel { background: var(--bg-canvas); border: 1px solid var(--border-warm); border-radius: var(--radius-md); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .gauge-box { position: relative; height: 28px; border-radius: 999px; background: #232F2B; border: 2px solid #3B4D46; overflow: hidden; }
+    .gauge-sweet { position: absolute; top: 0; bottom: 0; background: linear-gradient(90deg, #E5A222, #F9D15B, #E5A222); opacity: 0.92; }
+    .gauge-danger { position: absolute; top: 0; bottom: 0; right: 0; background: linear-gradient(90deg, #E25B4F, #B5261A); opacity: 0.92; }
+    .gauge-needle { position: absolute; top: -2px; bottom: -2px; width: 8px; border-radius: 4px; background: #FFFDF8; box-shadow: 0 0 10px rgba(255,255,255,0.9); transform: translateX(-50%); }
+    .tinder-cards { display: grid; grid-template-columns: 1fr; gap: 9px; }
+    .tinder-btn { padding: 12px 14px; border-radius: 13px; background: var(--bg-surface); border: 2px solid var(--border-warm); border-bottom: 4px solid var(--border-strong); text-align: left; display: flex; align-items: center; gap: 11px; }
+    .tinder-btn:hover { border-color: var(--ember-500); transform: translateY(-1px); }
+    .hold-blow-btn { width: 100%; padding: 15px 18px; border-radius: 14px; background: linear-gradient(180deg, #3487A8, #236580); border-bottom: 5px solid #18495E; color: #FFFDF8; font-size: 16px; font-weight: 900; user-select: none; touch-action: none; }
+    .hold-blow-btn.blowing { transform: translateY(2px); filter: brightness(1.12); border-bottom-width: 2px; }
+
+    /* ==================== HANDWRITING ==================== */
+    .hw-layout { display: grid; grid-template-columns: 310px 1fr; gap: 20px; align-items: start; }
+    .hw-char-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .hw-pick-btn { padding: 8px 4px; border-radius: 11px; background: var(--bg-canvas); border: 2px solid var(--border-warm); border-bottom: 3px solid var(--border-strong); text-align: center; position: relative; }
+    .hw-pick-btn.active { background: var(--bg-ember-soft); border-color: var(--ember-600); }
+    .hw-pick-btn.done::after { content: "✓"; position: absolute; top: 2px; right: 4px; font-size: 11px; font-weight: 900; color: var(--success-ink); }
+    .hw-pick-char { font-family: var(--font-serif); font-size: 24px; font-weight: 700; display: block; line-height: 1.15; }
+    .hw-pick-zy { font-size: 11px; color: var(--ink-secondary); display: block; }
+    .hw-board-wrap { display: flex; flex-direction: column; align-items: center; gap: 13px; }
+    .hw-canvas-box { position: relative; width: 310px; height: 310px; border-radius: 16px; background: #FFFDF9; border: 3px solid var(--pine-700); box-shadow: inset 0 0 22px rgba(29, 77, 59, 0.08), 0 6px 0 rgba(29, 77, 59, 0.14); overflow: hidden; touch-action: none; }
+    #hw-guide-canvas, #hw-draw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #hw-draw-canvas { cursor: crosshair; }
+    .hw-info-strip { width: 100%; background: var(--bg-canvas); border: 1px solid var(--border-warm); border-radius: var(--radius-md); padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .hw-score-pill { padding: 11px 15px; border-radius: 13px; font-size: 14px; font-weight: 700; width: 100%; display: none; }
+    .hw-score-pill.show { display: block; animation: fadeUp 0.2s ease; }
+    .hw-score-pill.good { background: var(--success-bg); color: var(--success-ink); border: 1px solid #A7DAC0; }
+    .hw-score-pill.try { background: var(--bg-gold-soft); color: #7C5407; border: 1px solid #E8CA82; }
+
+    /* ==================== BATTLE ARENA & SHARED SHELL ==================== */
+    .battle-arena {
+      background: radial-gradient(circle at 50% 25%, rgba(244, 162, 71, 0.18) 0%, transparent 55%), linear-gradient(180deg, #162B28 0%, #224137 54%, #354E3A 76%, #455B41 100%);
+      border-radius: 16px; border: 2px solid #1E3A30; box-shadow: inset 0 -18px 28px rgba(0,0,0,0.28), 0 8px 20px rgba(26,38,32,0.18);
+      padding: 18px 20px; margin-bottom: 16px; color: #FFFDF8;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px; position: relative; overflow: hidden;
+    }
+    .combatant { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; z-index: 2; }
+    .pedestal { width: 104px; height: 20px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(16, 28, 22, 0.55) 0%, rgba(16, 28, 22, 0.05) 75%); margin-top: -14px; }
+    .combatant-sprite { width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); transition: transform 0.16s ease; }
+    .combatant-sprite.attack-right { transform: translateX(28px) scale(1.1); }
+    .combatant-sprite.attack-left { transform: translateX(-28px) scale(1.1); }
+    .combatant-sprite.hit-shake { animation: shakeHit 0.34s ease; }
+    @keyframes shakeHit { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); filter: brightness(1.7); } 50% { transform: translateX(10px); } 75% { transform: translateX(-6px); } }
+    .float-dmg { position: absolute; top: 8px; font-size: 20px; font-weight: 900; color: #FFD166; text-shadow: 0 2px 6px rgba(0,0,0,0.75); pointer-events: none; animation: floatUpFade 0.85s ease forwards; z-index: 5; }
+    @keyframes floatUpFade { 0% { opacity: 1; transform: translateY(0) scale(0.9); } 40% { opacity: 1; transform: translateY(-22px) scale(1.15); } 100% { opacity: 0; transform: translateY(-44px) scale(1); } }
+    .combat-hp-wrap { width: 100%; max-width: 215px; }
+    .combat-name { font-size: 13.5px; font-weight: 800; display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .combat-vs { font-family: var(--font-serif); font-size: 23px; font-weight: 900; color: var(--gold-400); text-align: center; }
+
+    .battle-skills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .skill-btn { padding: 7px 12px; border-radius: 11px; background: var(--bg-canvas); border: 1px solid var(--border-warm); border-bottom: 3px solid var(--border-strong); font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+    .skill-btn.armed { background: var(--ember-600); color: #FFFDF8; border-color: var(--ember-700); }
+    .skill-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .game-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .game-shell { background: var(--bg-surface); border: 1px solid var(--border-warm); border-bottom: 4px solid var(--border-strong); border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: var(--shadow-card); }
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+    .sub-tab { padding: 8px 14px; border-radius: 11px; font-size: 13px; font-weight: 800; color: var(--ink-secondary); background: var(--bg-canvas); border: 1px solid var(--border-warm); border-bottom: 3px solid var(--border-strong); white-space: nowrap; }
+    .sub-tab.active { background: var(--pine-700); color: #FFFDF8; border-color: var(--pine-700); border-bottom-color: var(--pine-800); }
+
+    .q-type-pill { display: inline-block; font-size: 12px; font-weight: 800; color: var(--pine-700); background: var(--bg-pine-soft); padding: 3px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .q-prompt { font-size: 18.5px; font-weight: 800; line-height: 1.5; margin: 0 0 14px; }
+    .q-char-showcase { display: inline-flex; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 14px; background: var(--bg-gold-soft); border: 2px solid #EBD39D; font-family: var(--font-serif); font-size: 40px; font-weight: 900; margin-bottom: 8px; }
+    .options-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .opt-btn { padding: 12px 14px; border-radius: 14px; background: var(--bg-canvas); border: 2px solid var(--border-warm); border-bottom: 4px solid var(--border-strong); font-size: 15px; font-weight: 700; text-align: left; display: flex; align-items: center; gap: 10px; }
+    .opt-btn:hover:not(:disabled) { background: #FFFDF8; border-color: var(--ember-400); transform: translateY(-1px); }
+    .opt-btn .opt-key { width: 25px; height: 25px; border-radius: 7px; background: var(--bg-surface); border: 1px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+    .opt-btn.eliminated { opacity: 0.25; text-decoration: line-through; pointer-events: none; }
+    .opt-btn.correct { background: var(--success-bg); border-color: var(--success-ink); color: var(--success-ink); }
+    .opt-btn.wrong { background: var(--error-bg); border-color: var(--error-ink); color: var(--error-ink); }
+    .feedback-box { margin-top: 12px; padding: 12px 15px; border-radius: 14px; font-size: 14px; display: none; }
+    .feedback-box.show { display: block; animation: fadeUp 0.18s ease; }
+    .feedback-box.ok { background: var(--success-bg); border: 1px solid #A8DBC0; color: #164C31; }
+    .feedback-box.no { background: var(--error-bg); border: 1px solid #ECB5AE; color: #7D2318; }
+    .quiz-footer { margin-top: 14px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+    /* Memory, Decks, Builder, Order */
+    .memory-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .mem-card { perspective: 900px; height: 102px; cursor: pointer; }
+    .mem-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .mem-card.flipped .mem-inner, .mem-card.matched .mem-inner { transform: rotateY(180deg); }
+    .mem-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; text-align: center; }
+    .mem-front { background: linear-gradient(150deg, var(--pine-600), var(--pine-800)); color: #FFFDF8; border: 2px solid #16382B; }
+    .mem-back { transform: rotateY(180deg); border: 2px solid var(--ember-400); font-weight: 700; line-height: 1.35; }
+    .mem-back.term { font-size: 17px; color: var(--ember-600); background: var(--bg-ember-soft); }
+    .mem-back.def { font-size: 12px; color: var(--ink-primary); background: var(--bg-gold-soft); }
+    .mem-card.matched .mem-back { background: var(--success-bg); border-color: var(--success-ink); color: var(--success-ink); }
+
+    .cards-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
+    .idiom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 12px; }
+    .info-card { background: var(--bg-canvas); border: 1px solid var(--border-warm); border-bottom: 3px solid var(--border-strong); border-radius: 14px; padding: 14px; }
+    .char-card { background: var(--bg-canvas); border: 1px solid var(--border-warm); border-bottom: 3px solid var(--border-strong); border-radius: 13px; padding: 11px; text-align: center; cursor: pointer; }
+    .char-card.polyphonic { background: var(--bg-gold-soft); border-color: #E7CF94; }
+
+    .sentence-slot-area { min-height: 68px; background: var(--bg-canvas); border: 2px dashed var(--border-strong); border-radius: 14px; padding: 11px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .tile-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .word-tile { padding: 8px 13px; border-radius: 10px; background: var(--bg-surface); border: 2px solid var(--border-warm); border-bottom: 3px solid var(--border-strong); font-size: 14px; font-weight: 700; }
+    .word-tile.placed { background: var(--bg-ember-soft); border-color: var(--ember-500); color: var(--ember-600); }
+    .word-tile:disabled { opacity: 0.35; cursor: not-allowed; }
+    .order-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .order-item { display: flex; align-items: center; gap: 10px; padding: 10px 13px; border-radius: 13px; background: var(--bg-canvas); border: 2px solid var(--border-warm); }
+    .order-item.right-pos { background: var(--success-bg); border-color: var(--success-ink); }
+    .order-item.wrong-pos { background: var(--error-bg); border-color: var(--error-ink); }
+    .order-badge { width: 27px; height: 27px; border-radius: 50%; background: var(--pine-700); color: #FFFDF8; font-size: 13px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .arrow-btn { width: 31px; height: 31px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-strong); font-weight: 900; }
+    .arrow-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .result-box { text-align: center; padding: 22px 16px; background: var(--bg-canvas); border: 1px solid var(--border-warm); border-radius: 14px; }
+
+    /* Modals & Toast */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(16, 26, 20, 0.62); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel { width: 100%; max-width: 780px; max-height: 88vh; background: var(--bg-surface); border-radius: var(--radius-lg); border: 1px solid var(--border-warm); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34); display: flex; flex-direction: column; overflow: hidden; }
+    .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border-warm); background: var(--bg-canvas); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-body { padding: 18px 22px; overflow-y: auto; font-size: 16px; line-height: 1.9; }
+    .hl-char { display: inline-block; background: #FDE5C6; color: #9F350D; font-weight: 800; padding: 0 3px; border-radius: 5px; cursor: pointer; border-bottom: 2px solid var(--ember-400); }
+    .char-popover { position: sticky; bottom: 0; background: #1A2620; color: #FFFDF8; padding: 12px 16px; display: none; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+    .char-popover.show { display: flex; }
+
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1A2620; color: #FFFDF8; padding: 10px 20px; border-radius: 12px;
+      font-size: 14px; font-weight: 800; box-shadow: 0 10px 28px rgba(0,0,0,0.32);
+      opacity: 0; pointer-events: none; transition: all 0.24s ease; z-index: 95;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 940px) {
+      .rpg-layout, .hw-layout, .fire-sim-wrap { grid-template-columns: 1fr; }
+      .rpg-hud { grid-template-columns: 1fr; gap: 10px; }
+      .options-grid, .cards-grid-2 { grid-template-columns: 1fr; }
+      .memory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .main-wrap { padding: 10px 10px 44px; }
+      .game-shell { padding: 15px 13px; }
+      .hud-bars { grid-template-columns: 1fr; gap: 6px; }
+      .memory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .hw-canvas-box { width: 274px; height: 274px; }
+      .fire-sim-steps { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="btn-brand-map" class="brand" type="button" aria-label="回到3D方塊荒野世界">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" fill="#FFFDF8" fill-opacity="0.22" stroke="#FFFDF8" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 12L20 7.5M12 12L4 7.5M12 12V21" stroke="#FFFDF8" stroke-width="1.8"/>
+          </svg>
+        </span>
+        <span>
+          <span class="brand-title">飢渴好「火」伴・3D 方塊荒野 RPG</span>
+          <span class="brand-sub">115上 南一六上國語 第八課</span>
+        </span>
+      </button>
+
+      <nav class="nav-pills" aria-label="主要功能選單">
+        <button class="nav-pill active" type="button" data-nav="map">🧊 3D方塊世界</button>
+        <button class="nav-pill hot" type="button" data-nav="runner">⚡ 極速跑酷</button>
+        <button class="nav-pill" type="button" data-nav="firesim">🔥 實境生火</button>
+        <button class="nav-pill" type="button" data-nav="handwriting">✍️ 手寫生字</button>
+        <button class="nav-pill" type="button" data-nav="stages">📋 關卡總覽</button>
+        <button class="nav-pill" type="button" id="btn-open-reader">📖 課文</button>
+        <button class="nav-pill" type="button" id="btn-toggle-sound">🔊</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- Persistent RPG HUD -->
+    <section class="rpg-hud" aria-label="布萊恩角色狀態列">
+      <div class="hero-badge">
+        <div class="hero-avatar" aria-hidden="true">
+          <!-- Blocky Minecraft-style Brian Head -->
+          <svg width="36" height="36" viewBox="0 0 36 36">
+            <rect x="6" y="6" width="24" height="24" fill="#F2C69D" stroke="#4D301C" stroke-width="2"/>
+            <rect x="6" y="6" width="24" height="8" fill="#5D3A24"/>
+            <rect x="6" y="14" width="4" height="4" fill="#5D3A24"/>
+            <rect x="26" y="14" width="4" height="4" fill="#5D3A24"/>
+            <rect x="11" y="17" width="4" height="4" fill="#1A2620"/>
+            <rect x="21" y="17" width="4" height="4" fill="#1A2620"/>
+            <rect x="15" y="23" width="6" height="3" fill="#B56345"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight:900; font-size:15px;">方塊布萊恩 <span class="lv-tag" id="hud-lv">LV.1</span></div>
+          <div style="font-size:12px; color:var(--ink-secondary);">
+            手斧ATK <strong id="hud-atk">18</strong> ・ 火種星 <strong style="color:var(--gold-600);" id="hud-stars">★ 0/21</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-bars">
+        <div class="meter-item">
+          <div class="meter-label"><span>❤️ 生命值 HP</span><span id="hud-hp-txt">100 / 100</span></div>
+          <div class="bar-track"><div class="bar-fill hp" id="hud-hp-bar" style="width:100%"></div></div>
+        </div>
+        <div class="meter-item">
+          <div class="meter-label"><span>🔥 火種值 SP</span><span id="hud-sp-txt">45 / 60</span></div>
+          <div class="bar-track"><div class="bar-fill sp" id="hud-sp-bar" style="width:75%"></div></div>
+        </div>
+        <div class="meter-item">
+          <div class="meter-label"><span>✨ 經驗 EXP</span><span id="hud-exp-txt">0 / 80</span></div>
+          <div class="bar-track"><div class="bar-fill exp" id="hud-exp-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-bag">
+        <button id="btn-eat-berry" class="bag-btn" type="button" title="吃覆盆子回復 35 HP">🫐 覆盆子 ×<span id="hud-berries">3</span></button>
+        <button id="btn-use-bandage" class="bag-btn" type="button" title="用樺樹皮繃帶回復 55 HP">🩹 繃帶 ×<span id="hud-bandages">1</span></button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: 🧊 3D MINECRAFT VOXEL WORLD ==================== -->
+    <section id="view-map" class="view-section active" aria-label="3D 方塊荒野世界">
+      <div class="rpg-layout">
+        <div class="map-card">
+          <div class="viewport-3d">
+            <canvas id="voxel-canvas" width="768" height="460" aria-label="3D Minecraft 方塊風格荒野探索世界"></canvas>
+            <div class="viewport-overlay-top">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="btn-cam-mode" class="hud-chip-3d" type="button">👁 第三人稱 3D</button>
+                <span class="hud-chip-3d" id="chip-coords">XYZ: 0, 0</span>
+              </div>
+              <span class="hud-chip-3d" style="pointer-events:none;">🖱 拖曳畫面旋轉視角</span>
+            </div>
+          </div>
+
+          <div class="map-prompt-bar">
+            <div>
+              <div style="font-weight:900; font-size:15px;" id="nearby-title">🧊 探索 3D 方塊北方森林</div>
+              <div style="font-size:13px; color:var(--ink-secondary);" id="nearby-desc"><strong>WASD／方向鍵</strong>移動、<strong>滑鼠拖曳／QE</strong>轉向、<strong>Shift</strong>衝刺、<strong>空白鍵</strong>跳躍！也可點右側任務自動導航。</div>
+            </div>
+            <button id="btn-interact" class="btn-primary" type="button" disabled>👣 靠近方塊據點互動</button>
+          </div>
+
+          <div class="controls-3d-row">
+            <div class="ctrl-cluster" aria-label="移動控制">
+              <button class="dpad-btn" type="button" data-vkey="rotL">↶ 左轉</button>
+              <button class="dpad-btn" type="button" data-vkey="fwd">▲ 前進</button>
+              <button class="dpad-btn" type="button" data-vkey="rotR">↷ 右轉</button>
+              <button class="dpad-btn" type="button" data-vkey="back">▼ 後退</button>
+              <button class="dpad-btn" type="button" data-vkey="jump">⬆ 跳躍</button>
+              <button class="dpad-btn" type="button" data-vkey="sprint">⚡ 衝刺</button>
+            </div>
+            <button id="btn-launch-runner-shortcut" class="btn-primary" type="button">⚡ 玩 3D 極速跑酷！</button>
+          </div>
+        </div>
+
+        <!-- Right Side: Quest Tracker & Adventure Log -->
+        <aside class="quest-panel">
+          <div>
+            <h2 style="margin:0; font-size:17px; font-weight:900;">🧭 3D 方塊任務導航</h2>
+            <p style="margin:2px 0 0; font-size:12px; color:var(--ink-secondary);">點擊任何任務，布萊恩自動全速奔向該地點！</p>
+          </div>
+          <div class="quest-list" id="side-quest-list"></div>
+          <div>
+            <div style="font-size:12px; font-weight:800; color:var(--pine-700); margin-bottom:4px;">📜 冒險即時紀錄</div>
+            <div class="log-box" id="adventure-log"></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btn-quick-camp" class="btn-pine" type="button" style="flex:1;">🏕️ 回營火療傷</button>
+            <button id="btn-open-cert-side" class="btn-secondary" type="button" style="display:none;">🏆 領證書</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ⚡ 3D 極速閃電跑酷 ==================== -->
+    <section id="view-runner" class="view-section" aria-label="3D 方塊極速閃電跑酷">
+      <div class="game-header">
+        <button class="btn-secondary" type="button" data-nav="map">← 回到 3D 方塊世界</button>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span style="font-weight:900; color:var(--ember-600);">⚡ 極速跑酷（最高分：<span id="runner-best-txt">0</span>）</span>
+          <button id="btn-start-runner-top" class="btn-primary" type="button" style="padding:7px 15px; font-size:13px;">🚀 開始／重來</button>
+        </div>
+      </div>
+
+      <div class="game-shell">
+        <div class="runner-stage">
+          <canvas id="runner-canvas" width="840" height="460" aria-label="3D 方塊極速跑酷畫面"></canvas>
+
+          <div class="runner-hud-bar">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="hud-chip-3d" id="run-hearts">❤️❤️❤️</span>
+              <span class="hud-chip-3d" id="run-score">分數：0</span>
+              <span class="hud-chip-3d" id="run-combo" style="color:#FFD166;">Combo ×1</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="hud-chip-3d" id="run-speed" style="color:#7BF1A8;">⚡ 42 km/h</span>
+              <span class="hud-chip-3d" id="run-gates">衝破門：0 / 8</span>
+            </div>
+          </div>
+
+          <div id="runner-q-banner" class="runner-question-banner"></div>
+
+          <!-- Start / Game Over Overlay -->
+          <div id="runner-overlay" class="runner-overlay-card">
+            <div class="runner-overlay-inner" id="runner-overlay-inner">
+              <div style="font-size:28px; line-height:1.1; margin-bottom:4px;">⚡🏃‍♂️🔥</div>
+              <h2 style="margin:0 0 6px; font-size:19px; color:var(--ember-600);">3D 方塊荒野・閃電語文跑酷！</h2>
+              <p style="margin:0 0 12px; font-size:13px; color:var(--ink-secondary); line-height:1.55;">
+                <strong>① 閃豪豬與滾木</strong>：按 <strong>A/D</strong> 或 <strong>←/→</strong> 切道、<strong>空白鍵</strong>跳躍<br />
+                <strong>② 衝破正確 3D 語文門</strong>：觸發渦輪加速，衝破 <strong>8 門</strong>即破關！
+              </p>
+              <button id="btn-start-runner" class="btn-primary" type="button" style="font-size:15px; padding:10px 26px;">🚀 全速起跑！（按 Enter / Space）</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="runner-pad">
+          <button type="button" class="runner-pad-btn" id="btn-run-left">◀ 左切道 (A / ←)</button>
+          <button type="button" class="runner-pad-btn" id="btn-run-jump">⬆ 跳躍閃障礙 (Space)</button>
+          <button type="button" class="runner-pad-btn" id="btn-run-right">▶ 右切道 (D / →)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: 🔥 布萊恩實境生火模擬器 ==================== -->
+    <section id="view-firesim" class="view-section" aria-label="布萊恩實境生火模擬器">
+      <div class="game-header">
+        <button class="btn-secondary" type="button" data-nav="map">← 回到 3D 方塊世界</button>
+        <div style="font-weight:900; color:var(--ember-600);">🔥 特別關卡・布萊恩實境生火模擬器（親手體驗課文生火四部曲！）</div>
+      </div>
+      <div class="game-shell">
+        <div class="fire-sim-steps" id="sim-step-chips">
+          <div class="sim-step-chip active" data-sim-step="1">① 挑選火種</div>
+          <div class="sim-step-chip" data-sim-step="2">② 手斧敲黑岩</div>
+          <div class="sim-step-chip" data-sim-step="3">③ 輕柔吹氣供氧</div>
+          <div class="sim-step-chip" data-sim-step="4">④ 餵食飢渴火焰</div>
+        </div>
+        <div class="fire-sim-wrap">
+          <div class="hearth-stage">
+            <canvas id="fire-sim-canvas" width="560" height="390" aria-label="洞穴黑岩實境生火互動畫面"></canvas>
+          </div>
+          <div class="sim-panel" id="fire-sim-controls"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ✍️ 19生字手寫練功場 ==================== -->
+    <section id="view-handwriting" class="view-section" aria-label="湖畔沙地・19生字手寫練功場">
+      <div class="game-header">
+        <button class="btn-secondary" type="button" data-nav="map">← 回到 3D 方塊世界</button>
+        <div style="font-weight:900; color:var(--pine-700);">✍️ 湖畔沙地練字臺・19 生字手寫練功（已練成 <span id="hw-done-count">0</span> / 19 字）</div>
+      </div>
+      <div class="game-shell">
+        <div class="hw-layout">
+          <div>
+            <div style="font-size:13px; font-weight:800; color:var(--ink-secondary); margin-bottom:8px;">選擇要練習的生字（金色框為多音字）：</div>
+            <div id="hw-char-picker" class="hw-char-picker"></div>
+            <div style="margin-top:12px; padding:11px; border-radius:12px; background:var(--bg-pine-soft); font-size:13px; color:#184232;">
+              <strong>🔥 練字即練功！</strong> 評分達 <strong>70分以上</strong> 立刻獲得 <strong>+25 EXP</strong> 與 <strong>🫐 覆盆子 ×1</strong>！
+            </div>
+          </div>
+          <div class="hw-board-wrap">
+            <div class="hw-info-strip">
+              <div>
+                <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+                  <span id="hw-cur-char-title" style="font-family:var(--font-serif); font-size:32px; font-weight:900;">怨</span>
+                  <span id="hw-cur-zhuyin" style="font-size:16px; font-weight:800; color:var(--ember-600);">ㄩㄢˋ</span>
+                  <span id="hw-cur-radical" style="font-size:13px; font-weight:700; color:var(--pine-700); background:var(--bg-pine-soft); padding:2px 9px; border-radius:999px;">心部</span>
+                </div>
+                <div id="hw-cur-words" style="font-size:13px; color:var(--ink-secondary); margin-top:4px;"></div>
+                <div id="hw-cur-note" style="font-size:12px; color:var(--ink-muted); margin-top:2px;"></div>
+              </div>
+              <button id="btn-hw-speak" class="btn-pine" type="button">🔊 聽讀音</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button class="sub-tab active" type="button" data-hw-mode="trace">🔴 描紅字帖</button>
+              <button class="sub-tab" type="button" data-hw-mode="copy">👀 看字臨摹</button>
+              <button class="sub-tab" type="button" data-hw-mode="memory">🧠 默寫挑戰</button>
+            </div>
+            <div class="hw-canvas-box">
+              <canvas id="hw-guide-canvas" width="310" height="310"></canvas>
+              <canvas id="hw-draw-canvas" width="310" height="310" aria-label="生字手寫米字格畫布"></canvas>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+              <button id="btn-hw-undo" class="btn-secondary" type="button">↩ 復原一筆</button>
+              <button id="btn-hw-clear" class="btn-secondary" type="button">🗑 清空重寫</button>
+              <button id="btn-hw-grade" class="btn-primary" type="button">✨ 送出評分領 EXP</button>
+              <button id="btn-hw-next" class="btn-pine" type="button">下一個生字 →</button>
+            </div>
+            <div id="hw-score-pill" class="hw-score-pill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: 📋 關卡總覽 ==================== -->
+    <section id="view-stages" class="view-section" aria-label="關卡與圖鑑總覽">
+      <div class="game-header">
+        <button class="btn-secondary" type="button" data-nav="map">← 回到 3D 方塊世界</button>
+        <div style="font-weight:900; color:var(--pine-700);">📋 關卡總覽與快速傳送</div>
+      </div>
+      <div class="game-shell">
+        <div class="cards-grid-2" id="quick-stage-grid"></div>
+        <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--bg-subtle); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span style="font-size:13px; color:var(--ink-secondary);">想要重新開始一場全新的 3D 荒野冒險嗎？</span>
+          <button id="btn-reset-save" class="btn-secondary" type="button">🔄 重置 RPG 存檔</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: ⚔️ 頭目戰鬥與關卡互動區 ==================== -->
+    <section id="view-stage" class="view-section" aria-label="關卡戰鬥與互動區">
+      <div class="game-header">
+        <button class="btn-secondary" type="button" data-nav="map">← 回到 3D 方塊世界</button>
+        <div id="stage-view-title" style="font-weight:900; color:var(--pine-700);">關卡挑戰</div>
+      </div>
+      <div class="game-shell" id="stage-shell"></div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: 課文百寶箱 ==================== -->
+  <div id="modal-reader" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="reader-title" style="margin:0; font-size:17px; font-weight:800;">📖 第八課：飢渴好「火」伴（課文與生字）</h2>
+          <span style="font-size:12px; color:var(--ink-secondary);">點擊橘色生字查看注音部首，並支援國語朗讀</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="btn-tts-read" class="btn-pine" type="button">🔊 朗讀課文</button>
+          <button id="btn-close-reader" class="btn-secondary" type="button">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="modal-body" id="reader-content"></div>
+      <div class="char-popover" id="reader-popover">
+        <div id="reader-popover-text"></div>
+        <button id="btn-close-popover" type="button" style="color:#F8D285; font-weight:700;">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 榮譽證書 ==================== -->
+  <div id="modal-cert" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cert-title">
+    <div class="modal-panel" style="max-width:540px;">
+      <div class="modal-head">
+        <h2 id="cert-title" style="margin:0; font-size:17px; font-weight:800;">🏆 3D 荒野尋火語文大師證書</h2>
+        <button id="btn-close-cert" class="btn-secondary" type="button">✕ 關閉</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="border:4px double #C9963B; border-radius:16px; padding:24px 20px; background:linear-gradient(180deg,#FFFDF8,#FDF5E4);">
+          <div style="font-size:12px; letter-spacing:0.14em; color:var(--pine-700); font-weight:800;">115學年度上學期・南一版六上國語第八課</div>
+          <h3 style="font-family:var(--font-serif); font-size:26px; margin:8px 0; color:var(--ember-600);">3D 荒野尋火語文大師</h3>
+          <p style="margin:0 0 8px; font-size:14px; color:var(--ink-secondary);">頒發給小小冒險家</p>
+          <input id="cert-name-input" type="text" value="六年級方塊勇者" maxlength="12" style="font-family:inherit; font-size:18px; font-weight:800; text-align:center; padding:7px 12px; border-radius:10px; border:2px solid var(--border-strong); width:200px;" />
+          <p style="margin:12px 0; font-size:14px; line-height:1.7;">
+            征服《飢渴好「火」伴》3D 方塊荒野極速跑酷、實境生火模擬器與五大頭目，<br />
+            精通 19 生字手寫、詞語成語、句型修辭與閱讀理解！
+          </p>
+          <div style="display:inline-flex; gap:12px; padding:7px 16px; border-radius:999px; background:var(--bg-ember-soft); color:var(--ember-600); font-weight:800; font-size:13px;">
+            <span>LV.<span id="cert-lv">1</span></span>
+            <span>★ <span id="cert-stars">0</span>/21</span>
+            <span>✍️ 手寫 <span id="cert-hw">0</span>/19</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================================================================
+         1. CURRICULUM DATA — 115上 南一六上 第八課《飢渴好「火」伴》
+      ================================================================ */
+      const CHARS = [
+        { char: '怨', zhuyin: 'ㄩㄢˋ', radical: '心部', words: '自怨自艾、怨天尤人', note: '責怪、不滿意。' },
+        { char: '艾', zhuyin: 'ㄧˋ / ㄞˋ', radical: '艸部', words: '自怨自艾(ㄧˋ)、艾草(ㄞˋ)', poly: true, note: '多音字！「自怨自艾」讀 ㄧˋ（改正過錯）；「艾草」讀 ㄞˋ。' },
+        { char: '枕', zhuyin: 'ㄓㄣˋ / ㄓㄣˇ', radical: '木部', words: '頭枕手臂(ㄓㄣˋ)、枕頭(ㄓㄣˇ)', poly: true, note: '多音字！作動詞「靠著」讀 ㄓㄣˋ；作名詞「枕頭」讀 ㄓㄣˇ。' },
+        { char: '臂', zhuyin: 'ㄅㄧˋ', radical: '肉部', words: '手臂、一臂之力', note: '肩膀以下到手腕的部分。' },
+        { char: '膝', zhuyin: 'ㄒㄧ', radical: '肉部', words: '膝蓋、促膝長談', note: '大腿和小腿相連的關節處。' },
+        { char: '焰', zhuyin: 'ㄧㄢˋ', radical: '火部', words: '火焰、烈焰', note: '火苗、火光。右邊「臽」別寫錯！' },
+        { char: '熄', zhuyin: 'ㄒㄧˊ', radical: '火部', words: '熄滅、吹熄', note: '火滅掉、停止燃燒。' },
+        { char: '惱', zhuyin: 'ㄋㄠˇ', radical: '心部', words: '苦惱、煩惱', note: '憂愁不安。左邊是「忄」，別寫成月部「腦」！' },
+        { char: '跌', zhuyin: 'ㄉㄧㄝˊ', radical: '足部', words: '跌坐、跌倒', note: '失足摔倒或往下落。' },
+        { char: '鬚', zhuyin: 'ㄒㄩ', radical: '髟部', words: '卷鬚、毛鬚、鬍鬚', note: '細長絲狀物。部首是「髟（ㄅㄧㄠ）部」。' },
+        { char: '剝', zhuyin: 'ㄅㄛ / ㄅㄠ', radical: '刀部', words: '剝離(ㄅㄛ)、剝皮(ㄅㄠ)', poly: true, note: '多音字！「剝離、剝開」讀 ㄅㄛ；口語「剝橘子」讀 ㄅㄠ。' },
+        { char: '竄', zhuyin: 'ㄘㄨㄢˋ', radical: '穴部', words: '竄入、逃竄', note: '快速鑽進、逃跑。上「穴」下「鼠」。' },
+        { char: '瞬', zhuyin: 'ㄕㄨㄣˋ', radical: '目部', words: '瞬間、瞬息萬變', note: '眨眼之間，極短的時間。' },
+        { char: '頹', zhuyin: 'ㄊㄨㄟˊ', radical: '頁部', words: '頹然、頹廢', note: '無力欲倒、精神委靡的樣子。' },
+        { char: '熾', zhuyin: 'ㄔˋ', radical: '火部', words: '熾熱、熾盛', note: '火勢旺盛、非常炎熱。讀 ㄔˋ！' },
+        { char: '炭', zhuyin: 'ㄊㄢˋ', radical: '火部', words: '紅炭、雪中送炭', note: '木材燒成可供燃燒的黑塊，部首為火部。' },
+        { char: '飢', zhuyin: 'ㄐㄧ', radical: '食部', words: '飢渴、飢餓', note: '肚子餓。食部「飢」別與肉部「肌」混淆！' },
+        { char: '裊', zhuyin: 'ㄋㄧㄠˇ', radical: '衣部', words: '裊裊輕煙、炊煙裊裊', note: '煙氣輕柔繚繞上升，部首為衣部。' },
+        { char: '緒', zhuyin: 'ㄒㄩˋ', radical: '糸部', words: '思緒、情緒、頭緒', note: '絲的頭端，引申為思想的條理。' }
+      ];
+
+      const STAGE1_QUESTIONS = [
+        { type: '多音字辨析', char: '艾', prompt: '課文「開始自怨自『艾』」中，「艾」字的正確注音是？', options: ['ㄧˋ', 'ㄞˋ', 'ㄧˊ', 'ㄞˇ'], answer: 0, explain: '「自怨自艾」讀 ㄗˋ ㄩㄢˋ ㄗˋ ㄧˋ，原指悔過自新；「艾草」才讀 ㄞˋ。' },
+        { type: '多音字辨析', char: '枕', prompt: '「頭『枕』著手臂趴在膝上哭泣」中，「枕」作動詞讀作？', options: ['ㄓㄣˇ', 'ㄓㄣˋ', 'ㄔㄣˊ', 'ㄓㄥˋ'], answer: 1, explain: '「枕」作動詞「把頭靠著」讀四聲 ㄓㄣˋ；名詞「枕頭」讀 ㄓㄣˇ。' },
+        { type: '生字注音', char: '熾', prompt: '「紅色『熾』熱由小火花竄進樹皮」中，「熾」的正確注音是？', options: ['ㄓˋ', 'ㄔˋ', 'ㄓ', 'ㄔˊ'], answer: 1, explain: '「熾」讀作 ㄔˋ（火部），形容火勢旺、非常炎熱。' },
+        { type: '多音字辨析', char: '剝', prompt: '「樹皮『剝』離樹幹的地方」中，「剝離」標準讀音是？', options: ['ㄅㄠ ㄌㄧˊ', 'ㄅㄛ ㄌㄧˊ', 'ㄆㄛ ㄌㄧˊ', 'ㄅㄛˊ ㄌㄧˊ'], answer: 1, explain: '書面複詞「剝離、剝落」讀 ㄅㄛ；口語「剝橘子」讀 ㄅㄠ。' },
+        { type: '部首考驗', char: '鬚', prompt: '「絨毛般的小卷『鬚』」中，「鬚」字的部首是？', options: ['頁部', '彡部', '髟部', '長部'], answer: 2, explain: '「鬚」屬「髟（ㄅㄧㄠ）部」，與毛髮相關。' },
+        { type: '生字注音', char: '頹', prompt: '「布萊恩『頹』然跌坐」中，「頹」的注音與意思是？', options: ['ㄊㄨㄟˊ，無力欲倒的樣子', 'ㄊㄨㄟˇ，堅強站立', 'ㄉㄨㄟˋ，慌張奔跑', 'ㄊㄨㄟˋ，慢慢後退'], answer: 0, explain: '「頹」讀 ㄊㄨㄟˊ（頁部），「頹然」形容喪氣無力欲倒。' },
+        { type: '部首考驗', char: '裊', prompt: '「『裊』裊輕煙盤旋在他的腦袋上方」中，「裊」的部首是？', options: ['鳥部', '衣部', '火部', '女部'], answer: 1, explain: '「裊」讀 ㄋㄧㄠˇ，部首是「衣部」！' },
+        { type: '形近字找碴', char: '飢', prompt: '下列哪一句中的「飢／肌」用字完全正確？', options: ['丟進「肌」渴的烈焰中', '手臂「飢」肉很痠痛', '他在荒野忍受「飢」餓與孤獨', '小狗看起來「肌」腸轆轆'], answer: 2, explain: '食部「飢」與餓肚子有關；肉部「肌」與身體肌肉有關。' },
+        { type: '形近字找碴', char: '焰', prompt: '選出用字完全正確的語詞配對：', options: ['苦「腦」／大「惱」', '「焰」火／「陷」入', '吹「媳」／「熄」婦', '「瞬」間／「舜」息萬變'], answer: 1, explain: '火部「焰火」、阜部「陷入」皆正確！' },
+        { type: '部首考驗', char: '炭', prompt: '「壯大，大到成為一塊紅『炭』」中，「炭」字的部首是？', options: ['山部', '厂部', '灰部', '火部'], answer: 3, explain: '「炭」的教育部標準部首是「火部」！' },
+        { type: '生字注音', char: '竄', prompt: '「一道火花『竄』入樹皮之中」中，「竄」的注音與部首是？', options: ['ㄘㄨㄢˋ，穴部', 'ㄔㄨㄢˋ，鼠部', 'ㄘㄨㄢ，穴部', 'ㄗㄨㄢˋ，鼠部'], answer: 0, explain: '「竄」讀 ㄘㄨㄢˋ，穴部，意為快速鑽進。' }
+      ];
+
+      const RUNNER_GATES = [
+        { q: '「自怨自艾」的「艾」讀音是？', opts: ['ㄞˋ', 'ㄧˋ', 'ㄧˊ'], ans: 1 },
+        { q: '「頭枕著手臂」的「枕」讀音是？', opts: ['ㄓㄣˋ', 'ㄓㄣˇ', 'ㄔㄣˊ'], ans: 0 },
+        { q: '「熾熱」的「熾」正確讀音是？', opts: ['ㄓˋ', 'ㄔˊ', 'ㄔˋ'], ans: 2 },
+        { q: '「剝離」的「剝」標準讀音是？', opts: ['ㄅㄛ', 'ㄅㄠ', 'ㄆㄛ'], ans: 0 },
+        { q: '「炭」字的教育部標準部首是？', opts: ['山部', '火部', '厂部'], ans: 1 },
+        { q: '「裊裊輕煙」的「裊」部首是？', opts: ['鳥部', '女部', '衣部'], ans: 2 },
+        { q: '「卷鬚」的「鬚」部首是？', opts: ['髟部', '頁部', '彡部'], ans: 0 },
+        { q: '成語填字：「＿＿息萬變」', opts: ['順', '瞬', '舜'], ans: 1 },
+        { q: '成語填字：「雪中送＿＿」', opts: ['灰', '碳', '炭'], ans: 2 },
+        { q: '成語填字：「助人一＿＿之力」', opts: ['臂', '膝', '枕'], ans: 0 },
+        { q: '《飢渴好「火」伴》運用了哪種修辭？', opts: ['誇飾', '諧音雙關', '設問'], ans: 1 },
+        { q: '「那些火花也快被餓死了」屬於？', opts: ['譬喻', '排比', '擬人'], ans: 2 },
+        { q: '布萊恩生火時，除了燃料還需要？', opts: ['氧氣', '湖水', '石頭'], ans: 0 },
+        { q: '「頹然跌坐」的「頹」讀音是？', opts: ['ㄉㄨㄟˋ', 'ㄊㄨㄟˊ', 'ㄊㄨㄟˇ'], ans: 1 },
+        { q: '形容「荒涼無人居住」的成語是？', opts: ['靈光一閃', '筋疲力盡', '杳無人煙'], ans: 2 }
+      ];
+
+      const VOCAB_PAIRS = [
+        { term: '杳無人煙', def: '荒涼偏僻，沒有人居住' },
+        { term: '自怨自艾', def: '自我悔恨、責備' },
+        { term: '筋疲力盡', def: '形容身體非常疲累' },
+        { term: '靈光一閃', def: '靈機一動，突發好想法' },
+        { term: '關鍵', def: '事物最重要、決定性部分' },
+        { term: '火種', def: '用來引燃火焰的易燃物' },
+        { term: '苦惱', def: '心裡憂愁、煩惱不安' },
+        { term: '星星之火', def: '極細微的小火苗' },
+        { term: '剝離', def: '表皮組織脫落分開' },
+        { term: '卷鬚', def: '樹皮剝離產生的卷曲纖維' },
+        { term: '竄入', def: '快速鑽進、奔入某處' },
+        { term: '頹然', def: '喪氣、無力欲倒的樣子' },
+        { term: '思緒', def: '思路，思想的條理脈絡' },
+        { term: '燃料', def: '可供燃燒釋出熱能的物質' },
+        { term: '全神貫注', def: '把全部精神集中在某事上' },
+        { term: '熾熱', def: '非常炎熱、火勢極旺' },
+        { term: '裊裊輕煙', def: '繚繞搖曳、緩緩上升的煙' }
+      ];
+
+      const CLOZE_QUESTIONS = [
+        { prompt: '飛機迫降在（　　　　）的北方森林深處，四周看不到半個人影。', options: ['杳無人煙', '全神貫注', '靈光一閃', '裊裊輕煙'], answer: 0, explain: '「杳無人煙」形容荒涼偏僻、無人居住。' },
+        { prompt: '面對失敗時，一味地（　　　　）無法解決問題，應該冷靜檢討原因。', options: ['裊裊輕煙', '自怨自艾', '星星之火', '靈光一閃'], answer: 1, explain: '「自怨自艾」指自我悔恨、責備。' },
+        { prompt: '爬了六小時山路後，大家全都（　　　　），只想好好休息。', options: ['熾熱', '剝離', '筋疲力盡', '竄入'], answer: 2, explain: '「筋疲力盡」形容非常疲累、力氣耗盡。' },
+        { prompt: '布萊恩看見沙地上的手斧，忽然（　　　　），想到敲石取火的妙計！', options: ['頹然', '苦惱', '剝離', '靈光一閃'], answer: 3, explain: '「靈光一閃」指突然浮現關鍵靈感。' },
+        { prompt: '投手（　　　　）地盯著暗號，投出了致勝好球。', options: ['全神貫注', '自怨自艾', '杳無人煙', '頹然'], answer: 0, explain: '「全神貫注」指全心投入、毫不分心。' },
+        { prompt: '接連生火失敗又餓又累，布萊恩不禁（　　　　）跌坐在地上。', options: ['熾熱', '頹然', '剝離', '關鍵'], answer: 1, explain: '「頹然」形容失意喪氣、無力欲倒。' },
+        { prompt: '他深呼吸集中混亂的（　　　　），回想自然課教過的燃燒要素。', options: ['卷鬚', '火種', '思緒', '燃料'], answer: 2, explain: '「思緒」指思路與思想條理。' },
+        { prompt: '露營清晨，營火升起一縷（　　　　），在微風中緩緩盤旋。', options: ['星星之火', '筋疲力盡', '靈光一閃', '裊裊輕煙'], answer: 3, explain: '「裊裊輕煙」形容煙氣輕柔繚繞上升。' }
+      ];
+
+      const IDIOMS = [
+        { name: '自怨自艾', zhuyin: 'ㄗˋ ㄩㄢˋ ㄗˋ ㄧˋ', source: '本課核心', meaning: '原指悔過自新；今多指自我悔恨、責備。', example: '與其自怨自艾，不如趕緊找出解決辦法。' },
+        { name: '杳無人煙', zhuyin: 'ㄧㄠˇ ㄨˊ ㄖㄣˊ ㄧㄢ', source: '本課核心', meaning: '荒涼偏僻，沒有人居住。', example: '飛機墜落在杳無人煙的森林深處。' },
+        { name: '死裡逃生', zhuyin: 'ㄙˇ ㄌㄧˇ ㄊㄠˊ ㄕㄥ', source: '本課核心', meaning: '從極危險的絕境中逃脫活命。', example: '死裡逃生的布萊恩展開了荒野求生。' },
+        { name: '漫無邊際', zhuyin: 'ㄇㄢˋ ㄨˊ ㄅㄧㄢ ㄐㄧˋ', source: '本課核心', meaning: '形容範圍極廣，看不到盡頭。', example: '他忍受著漫無邊際的孤獨與恐懼。' },
+        { name: '筋疲力盡', zhuyin: 'ㄐㄧㄣ ㄆㄧˊ ㄌㄧˋ ㄐㄧㄣˋ', source: '本課核心', meaning: '精神與體力消耗殆盡，極度疲累。', example: '他哭到筋疲力盡，終於在洞穴睡著。' },
+        { name: '靈光一閃', zhuyin: 'ㄌㄧㄥˊ ㄍㄨㄤ ㄧ ㄕㄢˇ', source: '本課核心', meaning: '靈機一動，突然閃現好念頭。', example: '看見手斧閃光，他靈光一閃想到取火。' },
+        { name: '星星之火', zhuyin: 'ㄒㄧㄥ ㄒㄧㄥ ㄓ ㄏㄨㄛˇ', source: '本課核心', meaning: '微小火苗；比喻小力量也能壯大。', example: '他需要細軟的火種來引燃星星之火。' },
+        { name: '全神貫注', zhuyin: 'ㄑㄩㄢˊ ㄕㄣˊ ㄍㄨㄢˋ ㄓㄨˋ', source: '本課核心', meaning: '把全部精神集中在一件事上。', example: '布萊恩緊握手斧，全神貫注地連敲。' },
+        { name: '雪中送炭', zhuyin: 'ㄒㄩㄝˇ ㄓㄨㄥ ㄙㄨㄥˋ ㄊㄢˋ', source: '生字「炭」延伸', ext: true, meaning: '在別人最困難時給予及時幫助。', example: '忘帶文具時同學借我，真是雪中送炭。' },
+        { name: '瞬息萬變', zhuyin: 'ㄕㄨㄣˋ ㄒㄧˊ ㄨㄢˋ ㄅㄧㄢˋ', source: '生字「瞬」延伸', ext: true, meaning: '形容極短時間內變化非常多。', example: '高山天氣瞬息萬變，轉眼就起大霧。' },
+        { name: '一臂之力', zhuyin: 'ㄧ ㄅㄧˋ ㄓ ㄌㄧˋ', source: '生字「臂」延伸', ext: true, meaning: '比喻微薄卻關鍵的協助。', example: '謝謝大家助我一臂之力完成佈置。' },
+        { name: '炊煙裊裊', zhuyin: 'ㄔㄨㄟ ㄧㄢ ㄋㄧㄠˇ ㄋㄧㄠˇ', source: '生字「裊」延伸', ext: true, meaning: '做飯的煙氣輕柔繚繞上升。', example: '傍晚山村升起炊煙裊裊，十分寧靜。' },
+        { name: '怨天尤人', zhuyin: 'ㄩㄢˋ ㄊㄧㄢ ㄧㄡˊ ㄖㄣˊ', source: '生字「怨」延伸', ext: true, meaning: '遇到挫折只埋怨老天與責怪別人。', example: '遇困難時怨天尤人無濟於事。' },
+        { name: '促膝長談', zhuyin: 'ㄘㄨˋ ㄒㄧ ㄔㄤˊ ㄊㄢˊ', source: '生字「膝」延伸', ext: true, meaning: '親密地靠坐在一起暢談許久。', example: '老友相見，在營火旁促膝長談。' }
+      ];
+
+      const IDIOM_QUESTIONS = [
+        { type: '成語辨析', prompt: '「自怨自艾」與「怨天尤人」最大的差別是什麼？', options: ['前者責怪自己，後者埋怨老天與別人', '前者表示開心，後者表示難過', '兩者意思完全相同', '前者形容風景，後者形容動物'], answer: 0, explain: '「自怨自艾」責怪自己；「怨天尤人」怪罪老天與別人。' },
+        { type: '成語情境', prompt: '同學在最缺幫手時主動幫忙整理報告，這正是「＿＿＿」！', options: ['漫無邊際', '雪中送炭', '杳無人煙', '筋疲力盡'], answer: 1, explain: '「雪中送炭」比喻在他人急需時給予及時幫助。' },
+        { type: '成語填字', prompt: '選出正確的生字填入成語：「＿＿息萬變」', options: ['舜', '順', '瞬', '詢'], answer: 2, explain: '目部的「瞬」指一眨眼，如「瞬息萬變」。' },
+        { type: '成語情境', prompt: '描寫高山天氣一下子晴天、一下子大霧，最適合哪個成語？', options: ['炊煙裊裊', '促膝長談', '死裡逃生', '瞬息萬變'], answer: 3, explain: '「瞬息萬變」形容極短時間內變化多端。' },
+        { type: '成語情境', prompt: '思考許久突然想出解題妙計，最適合用哪個成語？', options: ['靈光一閃', '自怨自艾', '杳無人煙', '怨天尤人'], answer: 0, explain: '「靈光一閃」形容突然迸出好靈感。' },
+        { type: '成語填字', prompt: '「助人一＿＿之力」中，缺空處應填入哪個生字？', options: ['膝', '臂', '枕', '鬚'], answer: 1, explain: '「一臂之力」的「臂」讀 ㄅㄧˋ（肉部）。' },
+        { type: '成語讀音', prompt: '「炊煙裊裊」中，「裊裊」的正確注音是？', options: ['ㄋㄧㄠˇ ㄋㄧㄠˇ', 'ㄉㄠˇ ㄉㄠˇ', 'ㄋㄧㄠˋ ㄋㄧㄠˋ', 'ㄇㄧㄠˇ ㄇㄧㄠˇ'], answer: 0, explain: '「裊」讀三聲 ㄋㄧㄠˇ（衣部）。' },
+        { type: '成語情境', prompt: '知心好友靠坐在一起暢談心事，可用哪個成語形容？', options: ['死裡逃生', '漫無邊際', '促膝長談', '星星之火'], answer: 2, explain: '「促膝長談」形容彼此親密暢談許久。' },
+        { type: '成語寓意', prompt: '「星星之火，可以燎原」告訴我們什麼道理？', options: ['天上的星星會起火', '細小的力量累積起來也能成就大事', '晚上不可以在森林看星星', '生火一定要用很多乾草'], answer: 1, explain: '比喻微小事物只要條件成熟，也能壯大成強大力量。' }
+      ];
+
+      const SENTENCE_PUZZLES = [
+        { pattern: '並列複句：既是……也是……', hint: '火光在荒野中對布萊恩有哪兩種身分？', correct: ['這堆小火', '既是', '溫暖的朋友，', '也是', '保護他的守衛。'], explain: '「既是……也是……」同時並列兩種特質或功用。' },
+        { pattern: '轉折複句：雖然……卻……', hint: '布萊恩如何形容他新交到的「火」朋友？', correct: ['雖然', '是個飢渴的', '朋友，', '卻是', '非常可靠的好朋友。'], explain: '「雖然……卻……」先讓步再轉折強調重點。' },
+        { pattern: '條件時間複句：直到……才……', hint: '布萊恩什麼時候才真正鬆了口氣？', correct: ['直到', '粗壯的大木頭', '也燒得很好，', '布萊恩', '才鬆了口氣。'], explain: '「直到……才……」凸顯條件達成的不容易。' },
+        { pattern: '假設複句：要是……就……', hint: '維持小火可以防止什麼危險？', correct: ['要是', '能維持這堆小火，', '就', '可以防止豪豬', '再次闖進洞穴。'], explain: '「要是……就……」提出假設條件與預期結果。' },
+        { pattern: '排除句型：除了……之外……', hint: '布萊恩環顧四周看到了什麼？', correct: ['除了', '樹木、太陽、', '微風和湖泊', '之外，', '四周空無一人。'], explain: '「除了……之外……」反襯四周無人可分享的孤寂。' }
+      ];
+
+      const RHETORIC_QUESTIONS = [
+        { type: '課名修辭', prompt: '課名《飢渴好「火」伴》把「夥」寫成「火」，運用了哪種修辭？', options: ['諧音雙關', '誇飾', '設問', '映襯'], answer: 0, explain: '「火伴」雙關「夥伴」，既是真實火焰也是好夥伴！' },
+        { type: '修辭辨析', prompt: '「那些火花跟我一樣，也快被餓死了。」屬於哪一種修辭？', options: ['譬喻', '擬人（轉化）', '排比', '倒反'], answer: 1, explain: '賦予無生命的火花「會餓」的人類狀態，是擬人法。' },
+        { type: '修辭辨析', prompt: '「它們漂亮的白色樹皮，就像乾淨而微帶小斑點的紙張。」屬於？', options: ['設問', '排比', '譬喻（明喻）', '頂真'], answer: 2, explain: '使用喻詞「就像」，把白樺樹皮比喻為微帶斑點的紙張。' },
+        { type: '修辭辨析', prompt: '「腿依然負傷，四周依然一片漆黑，他也依然孤獨一人。」屬於？', options: ['擬人', '雙關', '誇飾', '排比'], answer: 3, explain: '連續三個結構相似的「依然……」短句，增強無助感，是排比。' },
+        { type: '寫作技巧', prompt: '「由小火花竄進樹皮，移動，擴大，變成了火蟲。」連用短動詞的效果是？', options: ['生動呈現火苗逐漸壯大的動態節奏', '讓時間感覺變得很慢', '介紹森林裡有很多昆蟲', '描寫樺樹生長的季節'], answer: 0, explain: '連續動詞讓火花化為火焰的畫面活靈活現！' },
+        { type: '課名深意', prompt: '為什麼布萊恩說火是個「飢渴」的好火伴？', options: ['因為布萊恩口很渴', '因為火焰需要不斷添木柴燃料才能持續燃燒', '因為火把湖水烤乾了', '因為森林不下雨'], answer: 1, explain: '火焰燒得快，必須一直「餵」細枝與粗木才能維持。' }
+      ];
+
+      const FIRE_STEPS = [
+        { id: 1, text: '睡醒看見沙地上手斧的金屬閃光，想起昨夜敲擊岩壁擦出火花，燃起取火靈感。' },
+        { id: 2, text: '找乾草當引火物，卻眼巴巴看火花熄滅，體會需要絨毛般細軟的火種。' },
+        { id: 3, text: '在湖畔觀察白樺樹，收集棒球般大小的白色樹皮卷鬚當火種。' },
+        { id: 4, text: '回想自然課「燃料＋氧氣」，連敲手斧後太賣力吹氣，反把亮光吹熄。' },
+        { id: 5, text: '改為輕輕吹氣，火花茁壯成火蟲與紅炭，瞬間化為烈焰！' },
+        { id: 6, text: '先加枯細樹枝，穩定後再加粗壯木頭，讓「好火伴」持續燃燒。' }
+      ];
+
+      const READING_QUESTIONS = [
+        { type: '提取訊息', prompt: '布萊恩為什麼會獨自受困在荒野森林裡？', options: ['搭小飛機探望爸爸時，駕駛員心臟病發猝死導致墜機', '露營時不小心走散', '跟同學打賭在森林過夜', '搭船遇到暴風雨漂流'], answer: 0, explain: '前言交代駕駛員心臟病突發猝死，飛機墜落荒野森林。' },
+        { type: '提取訊息', prompt: '睡醒後的布萊恩看見哪兩道光線，因而發現生火關鍵？', options: ['夕陽與湖光', '灰暗的晨光與手斧的金屬閃光', '手電筒與螢火蟲', '遠方油田燈光與閃電'], answer: 1, explain: '一道灰暗晨光與沙地上手斧的金屬閃光，喚起昨夜火花的記憶。' },
+        { type: '推論訊息', prompt: '為什麼用樺樹皮卷鬚雖然燒旺了些，一開始仍很快熄滅？', options: ['樹皮是濕的', '手斧生鏽了', '缺少充足的空氣（氧氣）助燃', '豪豬跑來踩熄了'], answer: 2, explain: '布萊恩回想自然課才發現除了燃料，還需要氧氣（空氣）！' },
+        { type: '推論訊息', prompt: '布萊恩想到吹氣助燃後，第一次為何還是把火弄熄了？', options: ['吹錯方向', '太賣力吹氣，風太強反而把小火苗吹熄', '忘記敲手斧', '突然下大雨'], answer: 1, explain: '太賣力反而吹熄亮光，改成「輕輕的吹」火花才茁壯起來。' },
+        { type: '詮釋整合', prompt: '從生火歷程來看，布萊恩最令人佩服的個性特質是？', options: ['遇挫折就徹底放棄', '只靠運氣亂試', '發洩情緒後能冷靜反思失敗原因、結合知識不斷修正', '從來不曾感到害怕'], answer: 2, explain: '他雖曾崩潰哭泣，但冷靜後靠觀察與科學知識一步步修正成功！' },
+        { type: '比較評估', prompt: '結尾布萊恩微笑看著輕煙，卻想著「爸媽現在正在做什麼？」作者用意是？', options: ['表示他放棄求生', '提醒大家寫信', '展現成功喜悅與對親情的思念，反襯眼前四下無人的孤獨', '暗示爸媽就在洞外'], answer: 2, explain: '成功生火卻無人分享，更凸顯十三歲少年的孤獨與思親之情。' }
+      ];
+
+      const LESSON_PARAGRAPHS = [
+        { preface: true, text: '【前言】十三歲的布萊恩從小在繁華的城市長大，他的爸爸在偏遠的森林裡從事油田開採工作。暑假時，布萊恩搭乘單引擎小飛機，前往油田探視爸爸，他是機上唯一的乘客。未料，飛機起飛不久，駕駛員卻心臟病突發猝死，飛機摔落在杳無人煙的森林深處。死裡逃生的布萊恩，憑著上飛機前媽媽送的一把手斧，在荒野中求生。他必須忍受身上的傷痛、飢餓及漫無邊際的孤獨。' },
+        { text: '第三天深夜，剛遭到豪豬攻擊的布萊恩，忍著劇痛從腿上拔出斷刺，加上連日來由黑夜引發的恐懼，開始自怨自艾：「我不能再這樣下去了，獨自一個人，在沒有火光的黑暗中度日。下次也許會是更可怕的東西，就不只是在腿上扎幾根刺了。」' },
+        { text: '布萊恩在洞穴一角，坐直，頭枕著手臂趴在膝上哭泣，哭到筋疲力盡，哭到最後，卻什麼也沒改變；腿依然負傷，四周依然一片漆黑，他也依然孤獨一人。他終於又睡著了。' },
+        { text: '布萊恩張開眼睛，洞裡有光線——一道灰暗的晨光。此時，另一道金屬閃光引起他的注意，他看見沙地上的手斧——昨夜豪豬衝進洞穴襲擊他，他摸黑擲向豪豬的手斧。' },
+        { text: '靈光一閃，火！這把手斧就是關鍵。當他在洞裡朝豪豬丟擲手斧打偏時，手斧擊中岩壁，擦出一串火花。他可以設法從手斧上得到火，火花能引燃成火焰。' },
+        { text: '布萊恩試著用手斧的斧背輕敲黑色岩壁。太輕了，什麼也沒有。他更用力的敲，兩、三點微弱火星由岩石蹦出，隨即消逝。' },
+        { text: '布萊恩發現，從火花到火焰，是一段漫長的過程。顯然，得有什麼可以讓火花著火的東西，比如火種或乾木柴之類。但是有什麼呢？他到外頭拿了些乾草進來，在乾草堆中敲出火花，卻眼巴巴看火花熄滅。他苦惱的跌坐在地上，望著那堆可憐的乾草。' },
+        { text: '他需要更有用的東西，可以引燃星星之火，絨毛般既細又軟的東西。碎紙屑應該不錯，可惜他沒有紙。「就差一點點！」他大叫，「就差那麼一點點。」' },
+        { text: '他拖著疼痛的腳走出洞穴。湖畔有好幾棵樺樹斜向水面，他呆望著它們足足半分鐘後，心中才閃過一絲念頭。它們漂亮的白色樹皮，就像乾淨而微帶小斑點的紙張。布萊恩朝那幾棵樹走過去。樹皮剝離樹幹的地方，伸出絨毛般的小卷鬚。他扯下一些卷鬚，繞在指間，直至收集到棒球般大小的量。' },
+        { text: '隨後布萊恩回到洞穴，將那顆樺樹皮球剝開，排放在岩石底部。斧頭一敲，一道火花竄入樹皮之中，而後瞬間消失。但這一回，一點小火星掉落在乾樹皮的毛鬚上——幾乎可以說是一塊樹皮了——而且熄滅前似乎燒旺了些。' },
+        { text: '「是我的問題，我一定做錯了什麼。我不會——山頂洞人早就會生火——我就是不會，不會生火。」布萊恩心想。「好餓！」布萊恩頹然跌坐，「那些火花跟我一樣，也快被餓死了。」他想。' },
+        { text: '火到底如何生成？他回想起學校，回想起所有科學課程。他搖搖頭，試著集中思緒。生火需要什麼？你得有燃料，這個已經有了，樹皮鬚就是燃料。氧氣——必須要有空氣。' },
+        { text: '布萊恩緊握手斧，全神貫注，然後快速的連敲。火花落下時，他盡快的向前俯身吹氣。太賣力了，原有一道亮光，幾乎可以說是烈焰，但被他吹熄了。' },
+        { text: '再次連連出擊，敲出更多火花。這回輕輕的吹，火花在他輕柔的吹呼下茁壯。紅色熾熱由小火花竄進樹皮，移動，擴大，變成了火蟲。熾熱的火蟲爬上樹皮卷鬚，與其他樹皮會合，壯大，大到成為一塊紅炭。當他吹完氣，停下來再吸口氣時，那顆火球瞬間化為烈焰。' },
+        { text: '「火！」布萊恩大叫，「有火了！有了，有了，有火了！」不過，這道濃密的火焰燒得好快，他必須讓它們持續燃燒。' },
+        { text: '布萊恩跑出洞穴，到松林間折取枯死的細樹枝丟進飢渴的烈焰中。當小樹枝燃燒穩定後，他出去找較粗壯的木頭，直到大木頭也燒得很好，才鬆了口氣。他斜靠在洞穴入口，微微笑著，心裡直歡呼：「我有朋友了，我現在有個朋友了。雖然是個飢渴的朋友，卻是好朋友。我有個名叫『火』的朋友。」「嗨！火。」' },
+        { text: '要是能維持這堆小火，就可以防止豪豬等動物再次闖進來，既是朋友，也是守衛。布萊恩四下環顧，真希望有人可以聊聊這件事，展現一下他的成果，但是空無一人。除了樹木、太陽、微風、湖泊之外，四下無人。' },
+        { text: '裊裊輕煙盤旋在他的腦袋上方，尚未消失的那抹微笑仍掛在臉上，思緒翻騰的他心想：「真想知道爸爸、媽媽現在正在做什麼？」' }
+      ];
+
+      /* ================================================================
+         2. RPG STATE & PERSISTENCE
+      ================================================================ */
+      const SAVE_KEY = 'nani_6a_l8_voxel3d_v4';
+      function defaultState() {
+        return {
+          soundOn: true,
+          lv: 1, exp: 0, hp: 100, maxHp: 100, sp: 45, maxSp: 60,
+          berries: 3, bandages: 1,
+          runnerBest: 0,
+          stars: { runner: 0, firesim: 0, stage1: 0, stage2: 0, stage3: 0, stage4: 0, stage5: 0 },
+          hwDone: {},
+          logs: ['🧊 歡迎來到 3D 方塊北方森林！移動探索或挑戰⚡極速跑酷！']
+        };
+      }
+      let rpg = defaultState();
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            rpg = Object.assign(defaultState(), p);
+            rpg.stars = Object.assign(defaultState().stars, p.stars || {});
+            rpg.hwDone = p.hwDone || {};
+            if (!Array.isArray(rpg.logs) || !rpg.logs.length) rpg.logs = defaultState().logs;
+          }
+        } catch (e) {}
+      }
+      function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(rpg)); } catch (e) {} }
+      function expNeeded(lv) { return 80 + (lv - 1) * 40; }
+      function heroAtk() { return 18 + (rpg.lv - 1) * 6; }
+      function clearedCount() { return Object.values(rpg.stars).filter(v => v > 0).length; }
+      function totalStars() { return Object.values(rpg.stars).reduce((a, b) => a + b, 0); }
+
+      function addLog(msg) {
+        rpg.logs.push(msg);
+        if (rpg.logs.length > 24) rpg.logs.shift();
+        writeSave(); renderLog();
+      }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+      function gainExp(amount) {
+        rpg.exp += amount;
+        let leveled = false;
+        while (rpg.exp >= expNeeded(rpg.lv)) {
+          rpg.exp -= expNeeded(rpg.lv);
+          rpg.lv += 1; rpg.maxHp += 15; rpg.hp = rpg.maxHp; rpg.maxSp += 10; rpg.sp = rpg.maxSp;
+          leveled = true;
+        }
+        if (leveled) {
+          playSound('fanfare');
+          addLog(`🎉 練功升級！方塊布萊恩升到 LV.${rpg.lv}（手斧ATK ${heroAtk()}）！`);
+          showToast(`⬆️ 升級成功！LV.${rpg.lv} HP/SP全滿！`);
+        }
+        writeSave(); updateHudUI();
+      }
+      function healHero(amount, label) {
+        if (rpg.hp >= rpg.maxHp) { showToast('❤️ 生命值已經滿了喔！'); return false; }
+        rpg.hp = Math.min(rpg.maxHp, rpg.hp + amount);
+        playSound('heal');
+        addLog(`💚 ${label}（HP ${rpg.hp}/${rpg.maxHp}）！`);
+        writeSave(); updateHudUI();
+        return true;
+      }
+      function awardStageStars(stageKey, stars) {
+        if (stars > (rpg.stars[stageKey] || 0)) rpg.stars[stageKey] = stars;
+        writeSave(); updateHudUI(); renderQuestList(); renderQuickStages();
+      }
+
+      /* ================================================================
+         3. WEB AUDIO SYNTH & HiDPI HELPER
+      ================================================================ */
+      let audioCtx = null;
+      function getAudio() {
+        if (!rpg.soundOn) return null;
+        try {
+          if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+      function playSound(type) {
+        const ctx = getAudio(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const beep = (f, d, dl, w, v) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = w || 'sine'; o.frequency.setValueAtTime(f, now + dl);
+          g.gain.setValueAtTime(v || 0.11, now + dl);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dl + d);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(now + dl); o.stop(now + dl + d + 0.02);
+        };
+        if (type === 'spark') { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(1950, now); o.frequency.exponentialRampToValueAtTime(340, now + 0.09); g.gain.setValueAtTime(0.16, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1); o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.11); }
+        else if (type === 'boost') { beep(440, 0.1, 0, 'sawtooth', 0.07); beep(660, 0.12, 0.06, 'triangle', 0.1); beep(880, 0.18, 0.12, 'triangle', 0.12); }
+        else if (type === 'jump') { beep(280, 0.09, 0, 'square', 0.05); beep(420, 0.1, 0.04, 'sine', 0.07); }
+        else if (type === 'whoosh') { beep(190, 0.24, 0, 'sine', 0.07); }
+        else if (type === 'correct') { beep(523, 0.13, 0, 'triangle'); beep(659, 0.15, 0.06, 'triangle'); beep(784, 0.2, 0.12, 'triangle'); }
+        else if (type === 'wrong') { beep(210, 0.18, 0, 'sawtooth', 0.08); beep(160, 0.22, 0.09, 'sawtooth', 0.08); }
+        else if (type === 'hit') { beep(340, 0.08, 0, 'square', 0.09); beep(165, 0.14, 0.05, 'sawtooth', 0.09); }
+        else if (type === 'heal') { beep(440, 0.11, 0, 'sine'); beep(587, 0.13, 0.07, 'sine'); beep(880, 0.2, 0.14, 'sine'); }
+        else if (type === 'flip') { beep(500, 0.06, 0, 'sine', 0.06); }
+        else if (type === 'fanfare') { beep(523, 0.14, 0, 'triangle'); beep(659, 0.14, 0.08, 'triangle'); beep(784, 0.16, 0.16, 'triangle'); beep(1046, 0.34, 0.24, 'triangle'); }
+      }
+      function speakZh(text) {
+        try { if (!('speechSynthesis' in window)) return; window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'zh-TW'; u.rate = 0.92; window.speechSynthesis.speak(u); } catch (e) {}
+      }
+      function setupHiDPI(canvas, w, h) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        const c = canvas.getContext('2d');
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return c;
+      }
+
+      /* ================================================================
+         4. 🧊 PURE-JS 3D MINECRAFT VOXEL ENGINE (True Perspective Projection!)
+      ================================================================ */
+      const vCanvas = document.getElementById('voxel-canvas');
+      const VW = 768, VH = 460;
+      const vctx = setupHiDPI(vCanvas, VW, VH);
+
+      // 3D Voxel Renderer Helper
+      function createVoxelBatch(camX, camY, camZ, yaw, pitch, fov, W, H) {
+        const faces = [];
+        const labels = [];
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const hw = W / 2, hh = H / 2;
+
+        function proj(wx, wy, wz) {
+          const dx = wx - camX, dy = wy - camY, dz = wz - camZ;
+          // Project onto camera Right = (cos(yaw), 0, -sin(yaw)) & Forward = (sin(yaw), 0, cos(yaw))
+          const x1 = dx * cy - dz * sy;
+          const z1 = dx * sy + dz * cy;
+          const y2 = dy * cp - z1 * sp;
+          const z2 = dy * sp + z1 * cp;
+          if (z2 < 0.35) return null;
+          const s = fov / z2;
+          return { x: hw + x1 * s, y: hh - y2 * s, z: z2 };
+        }
+
+        function addQuad(v0, v1, v2, v3, fill, stroke) {
+          const p0 = proj(v0[0], v0[1], v0[2]); if (!p0) return;
+          const p1 = proj(v1[0], v1[1], v1[2]); if (!p1) return;
+          const p2 = proj(v2[0], v2[1], v2[2]); if (!p2) return;
+          const p3 = proj(v3[0], v3[1], v3[2]); if (!p3) return;
+          // Screen-space culling
+          if (Math.max(p0.x, p1.x, p2.x, p3.x) < -20 || Math.min(p0.x, p1.x, p2.x, p3.x) > W + 20) return;
+          if (Math.max(p0.y, p1.y, p2.y, p3.y) < -20 || Math.min(p0.y, p1.y, p2.y, p3.y) > H + 20) return;
+          const depth = (p0.z + p1.z + p2.z + p3.z) * 0.25;
+          if (depth > 68) return;
+          faces.push({ pts: [p0, p1, p2, p3], depth, fill, stroke });
+        }
+
+        // Box centered at (cx, bottomY, cz) with size (w, h, d)
+        function addBox(cx, by, cz, w, h, d, cols, outline) {
+          const x0 = cx - w / 2, x1 = cx + w / 2;
+          const y0 = by, y1 = by + h;
+          const z0 = cz - d / 2, z1 = cz + d / 2;
+          const st = outline === false ? null : (outline || 'rgba(0,0,0,0.16)');
+
+          // Top (+Y)
+          if (camY > y1 - 0.05) addQuad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], cols.top || cols.side, st);
+          // Front (+Z)
+          if (camZ > z1) addQuad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], cols.front || cols.side, st);
+          // Back (-Z)
+          if (camZ < z0) addQuad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], cols.back || cols.dark || cols.side, st);
+          // Right (+X)
+          if (camX > x1) addQuad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], cols.right || cols.dark || cols.side, st);
+          // Left (-X)
+          if (camX < x0) addQuad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], cols.left || cols.side, st);
+        }
+
+        function addFlatTile(cx, y, cz, w, d, fill, stroke) {
+          const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2;
+          addQuad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], fill, stroke || 'rgba(0,0,0,0.08)');
+        }
+
+        function addLabel(wx, wy, wz, text, bg, badge) {
+          const p = proj(wx, wy, wz);
+          if (!p || p.z > 28) return;
+          labels.push({ x: p.x, y: p.y, z: p.z, text, bg, badge });
+        }
+
+        function flush(ctx) {
+          faces.sort((a, b) => b.depth - a.depth);
+          for (let i = 0; i < faces.length; i++) {
+            const f = faces[i];
+            ctx.beginPath();
+            ctx.moveTo(f.pts[0].x, f.pts[0].y);
+            ctx.lineTo(f.pts[1].x, f.pts[1].y);
+            ctx.lineTo(f.pts[2].x, f.pts[2].y);
+            ctx.lineTo(f.pts[3].x, f.pts[3].y);
+            ctx.closePath();
+            ctx.fillStyle = f.fill;
+            ctx.fill();
+            if (f.stroke) { ctx.strokeStyle = f.stroke; ctx.lineWidth = 0.8; ctx.stroke(); }
+          }
+          labels.sort((a, b) => b.z - a.z);
+          for (const lb of labels) {
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            const tw = ctx.measureText(lb.text).width + 14;
+            ctx.fillStyle = lb.bg || 'rgba(18, 28, 24, 0.86)';
+            ctx.beginPath(); ctx.roundRect(lb.x - tw / 2, lb.y - 12, tw, 22, 7); ctx.fill();
+            ctx.fillStyle = '#FFFDF8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(lb.text, lb.x, lb.y - 1);
+            if (lb.badge) {
+              ctx.fillStyle = lb.badge === '✓' ? '#1A7B48' : '#E04422';
+              ctx.beginPath(); ctx.arc(lb.x + tw / 2, lb.y - 12, 9, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#FFF'; ctx.font = 'bold 10px sans-serif';
+              ctx.fillText(lb.badge, lb.x + tw / 2, lb.y - 11.5);
+            }
+          }
+        }
+
+        return { addBox, addFlatTile, addQuad, addLabel, flush, proj };
+      }
+
+      // 3D World POIs (x, z in world blocks; +z = North ahead!)
+      const WORLD_POIS = [
+        { id: 'camp', x: -5, z: 3, kind: 'camp', icon: '🏕️', label: '洞穴營火（療傷）', desc: '方塊石洞與動態營火！烤火回滿 HP 與火種值。' },
+        { id: 'firesim', x: 0, z: 6, kind: 'firesim', icon: '🔥', label: '★ 實境生火模擬器', desc: '親手挑白樺樹皮、敲黑岩擦火花、吹氣供氧、餵細枝粗木！' },
+        { id: 'runner', x: 6, z: 5, kind: 'runner', icon: '⚡', label: '⚡ 3D極速閃電跑酷', desc: '超刺激三車道高速跑酷！閃豪豬、全速衝破3D語文傳送門！' },
+        { id: 'handwriting', x: -7, z: -4, kind: 'handwriting', icon: '✍️', label: '沙地手寫練功臺', desc: '湖畔方塊沙地練寫 19 生字，智慧評分領 EXP 與覆盆子！' },
+        { id: 'berries', x: -3, z: -6, kind: 'berries', icon: '🫐', label: '湖畔漿果叢', desc: '採集野生方塊覆盆子，答題獲得 2 顆療傷果實！' },
+        { id: 'dummy', x: 5, z: -3, kind: 'dummy', icon: '🎯', label: '練功木人樁', desc: '隨時刷生字與成語練功升等！' },
+        { id: 'stage1', x: -6, z: 12, kind: 'boss', sprite: 'porcupine', icon: '🦔', label: '① 暗夜豪豬王', desc: '【生字與注音頭目戰】揮舞方塊手斧對決豪豬王！' },
+        { id: 'stage2', x: 1, z: 14, kind: 'quest', sprite: 'birch', icon: '🌿', label: '② 白樺林迷霧精', desc: '【詞語翻牌＆填空】破解 17 個課本新詞！' },
+        { id: 'stage3', x: 8, z: 13, kind: 'boss', sprite: 'spirit', icon: '🔥', label: '③ 成語火精靈', desc: '【成語圖鑑＆頭目戰】挑戰 14 則成語！' },
+        { id: 'stage4', x: 11, z: 4, kind: 'boss', sprite: 'golem', icon: '🪵', label: '④ 枯枝木偶獸', desc: '【句型積木＆修辭戰】重組複句、破解雙關與擬人！' },
+        { id: 'stage5', x: 12, z: 12, kind: 'boss', sprite: 'bear', icon: '🐻', label: '⑤ 終極頭目・寒夜巨熊', desc: '【生火排序＆閱讀素養】最終 BOSS 決戰！' }
+      ];
+
+      // 3D Voxel Trees placed around the forest
+      const VOXEL_TREES = [
+        { x: -11, z: 8, type: 'pine' }, { x: -10, z: 14, type: 'pine' }, { x: -3, z: 16, type: 'birch' },
+        { x: 4, z: 17, type: 'birch' }, { x: 11, z: 17, type: 'pine' }, { x: 15, z: 10, type: 'pine' },
+        { x: 15, z: 1, type: 'pine' }, { x: 12, z: -5, type: 'pine' }, { x: 2, z: -8, type: 'birch' },
+        { x: -11, z: 1, type: 'pine' }, { x: -2, z: 10, type: 'birch' }, { x: 6, z: 9, type: 'birch' }
+      ];
+
+      const vPlayer = {
+        x: 0, y: 0, z: 0, vy: 0,
+        yaw: 0, // 0 = looking toward +Z (North!)
+        step: 0,
+        firstPerson: false,
+        autoTarget: null,
+        pendingPoi: null
+      };
+
+      const vInput = { fwd: false, back: false, left: false, right: false, rotL: false, rotR: false, sprint: false };
+      let currentNearby = null;
+      let vTime = 0;
+
+      function updateVoxelWorld() {
+        vTime += 0.045;
+        // Rotation
+        if (vInput.rotL) vPlayer.yaw -= 0.048;
+        if (vInput.rotR) vPlayer.yaw += 0.048;
+
+        const spd = vInput.sprint ? 0.21 : 0.13;
+        let moveF = (vInput.fwd ? 1 : 0) - (vInput.back ? 1 : 0);
+        let moveS = (vInput.right ? 1 : 0) - (vInput.left ? 1 : 0);
+
+        if (moveF !== 0 || moveS !== 0) {
+          vPlayer.autoTarget = null;
+          vPlayer.pendingPoi = null;
+          const sin = Math.sin(vPlayer.yaw), cos = Math.cos(vPlayer.yaw);
+          const dx = (sin * moveF + cos * moveS) * spd;
+          const dz = (cos * moveF - sin * moveS) * spd;
+          vPlayer.x = Math.max(-13, Math.min(14, vPlayer.x + dx));
+          vPlayer.z = Math.max(-9, Math.min(16, vPlayer.z + dz));
+          vPlayer.step += vInput.sprint ? 0.36 : 0.22;
+        } else if (vPlayer.autoTarget) {
+          const dx = vPlayer.autoTarget.x - vPlayer.x;
+          const dz = vPlayer.autoTarget.z - vPlayer.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < 1.35) {
+            vPlayer.autoTarget = null;
+            if (vPlayer.pendingPoi) {
+              const p = vPlayer.pendingPoi; vPlayer.pendingPoi = null; triggerPoi(p);
+            }
+          } else {
+            const targetYaw = Math.atan2(dx, dz);
+            // Smooth angle turn
+            let diff = targetYaw - vPlayer.yaw;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            vPlayer.yaw += diff * 0.14;
+            vPlayer.x += (dx / dist) * 0.19;
+            vPlayer.z += (dz / dist) * 0.19;
+            vPlayer.step += 0.3;
+          }
+        }
+
+        // 3D Jump physics
+        if (vPlayer.y > 0 || vPlayer.vy !== 0) {
+          vPlayer.y += vPlayer.vy;
+          vPlayer.vy -= 0.028;
+          if (vPlayer.y <= 0) { vPlayer.y = 0; vPlayer.vy = 0; }
+        }
+
+        // Check nearby POI
+        let nearest = null, bestD = Infinity;
+        for (const p of WORLD_POIS) {
+          const d = Math.hypot(vPlayer.x - p.x, vPlayer.z - p.z);
+          if (d < 2.6 && d < bestD) { bestD = d; nearest = p; }
+        }
+        if ((nearest && (!currentNearby || currentNearby.id !== nearest.id)) || (!nearest && currentNearby)) {
+          currentNearby = nearest;
+          updateNearbyPrompt();
+        }
+        document.getElementById('chip-coords').textContent = `XYZ: ${Math.round(vPlayer.x)}, ${Math.round(vPlayer.y)}, ${Math.round(vPlayer.z)}`;
+      }
+
+      function drawVoxelWorld() {
+        // 1. Crisp Minecraft Daylight Sky Gradient + Blocky Sun + Blocky Clouds
+        const sky = vctx.createLinearGradient(0, 0, 0, VH * 0.65);
+        sky.addColorStop(0, '#59A5E0');
+        sky.addColorStop(0.65, '#9BD4F2');
+        sky.addColorStop(1, '#DCEFD8');
+        vctx.fillStyle = sky;
+        vctx.fillRect(0, 0, VW, VH);
+
+        // Ground horizon fill so no sky peeks underneath distant tiles
+        vctx.fillStyle = '#4E8242';
+        vctx.fillRect(0, VH * 0.44, VW, VH * 0.56);
+
+        // Blocky Minecraft Sun
+        const sunScreenX = VW * 0.5 + Math.sin(-vPlayer.yaw + 0.5) * 320;
+        vctx.fillStyle = '#FFF5B8';
+        vctx.fillRect(sunScreenX - 24, 34, 48, 48);
+        vctx.fillStyle = '#FFE373';
+        vctx.fillRect(sunScreenX - 18, 40, 36, 36);
+
+        // Blocky Clouds
+        vctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        for (let c = 0; c < 4; c++) {
+          const cx = ((c * 240 + vTime * 6 - vPlayer.yaw * 160) % (VW + 180) + (VW + 180)) % (VW + 180) - 90;
+          vctx.fillRect(cx, 38 + (c % 2) * 28, 86, 16);
+          vctx.fillRect(cx + 16, 28 + (c % 2) * 28, 46, 12);
+        }
+
+        // Camera position (Third-Person Over-Shoulder vs First-Person Minecraft!)
+        const sinY = Math.sin(vPlayer.yaw), cosY = Math.cos(vPlayer.yaw);
+        const camX = vPlayer.firstPerson ? vPlayer.x : vPlayer.x - sinY * 5.2;
+        const camZ = vPlayer.firstPerson ? vPlayer.z : vPlayer.z - cosY * 5.2;
+        const camY = vPlayer.firstPerson ? (vPlayer.y + 1.75) : (vPlayer.y + 3.45);
+        const pitch = vPlayer.firstPerson ? 0.08 : 0.34;
+        const fov = vInput.sprint ? 510 : 540;
+
+        const batch = createVoxelBatch(camX, camY, camZ, vPlayer.yaw, pitch, fov, VW, VH);
+
+        // 2. Voxel Ground Grid (2x2 block chunks for super smooth 60fps!)
+        for (let gx = -14; gx <= 14; gx += 2) {
+          for (let gz = -10; gz <= 18; gz += 2) {
+            if (Math.hypot(gx - camX, gz - camZ) > 30) continue;
+            let col = ((gx + gz) / 2) % 2 === 0 ? '#65A44E' : '#5B9845';
+            let h = 0;
+            // Lake water on southwest (-14..-6, -10..-4)
+            if (gx <= -6 && gz <= -4) {
+              col = Math.sin(vTime * 2 + gx + gz) > 0 ? '#3C93C2' : '#3588B5';
+              h = -0.18;
+            } else if (gx <= -2 && gz <= -2) {
+              col = '#E4D2A4'; // Sandy beach for handwriting
+            } else if (Math.abs(gx) <= 2 && gz >= -2 && gz <= 14) {
+              col = '#C4A574'; // Dirt path North-South
+            } else if (gz >= 2 && gz <= 6 && gx >= -6 && gx <= 12) {
+              col = '#C4A574'; // Dirt path East-West
+            } else if (gx >= 10 && gz >= 10) {
+              col = '#7B94A6'; // Frosty Bear boss territory!
+            }
+            batch.addFlatTile(gx, h, gz, 2, 2, col, 'rgba(0,0,0,0.09)');
+          }
+        }
+
+        // 3. Minecraft Voxel Trees (Pine & White Birch!)
+        VOXEL_TREES.forEach(t => {
+          if (Math.hypot(t.x - camX, t.z - camZ) > 28) return;
+          if (t.type === 'birch') {
+            batch.addBox(t.x, 0, t.z, 0.72, 3.2, 0.72, { top: '#D8CDB8', side: '#F3EFE6', dark: '#CFC7B8' });
+            // Dark birch bark stripe blocks
+            batch.addBox(t.x, 1.0, t.z, 0.76, 0.22, 0.76, { top: '#5A5349', side: '#5A5349', dark: '#3E3932' }, false);
+            batch.addBox(t.x, 2.1, t.z, 0.76, 0.22, 0.76, { top: '#5A5349', side: '#5A5349', dark: '#3E3932' }, false);
+            batch.addBox(t.x, 2.8, t.z, 2.5, 1.3, 2.5, { top: '#8BC359', side: '#72A846', dark: '#548033' });
+            batch.addBox(t.x, 4.1, t.z, 1.5, 0.9, 1.5, { top: '#9FD469', side: '#80B74F', dark: '#61903A' });
+          } else {
+            batch.addBox(t.x, 0, t.z, 0.8, 2.4, 0.8, { top: '#6D4829', side: '#5E3D22', dark: '#462C18' });
+            batch.addBox(t.x, 1.9, t.z, 2.7, 1.1, 2.7, { top: '#2E6A47', side: '#235538', dark: '#183D28' });
+            batch.addBox(t.x, 3.0, t.z, 1.9, 1.1, 1.9, { top: '#367A52', side: '#296140', dark: '#1C472E' });
+            batch.addBox(t.x, 4.1, t.z, 1.0, 0.9, 1.0, { top: '#438F62', side: '#31714B', dark: '#235538' });
+          }
+        });
+
+        // 4. Voxel Landmarks & Boss Monsters!
+        const cleared = clearedCount();
+        WORLD_POIS.forEach(p => {
+          const isCleared = (p.id in rpg.stars) && rpg.stars[p.id] > 0;
+          const isNear = currentNearby && currentNearby.id === p.id;
+          const bob = Math.sin(vTime * 2.5 + p.x) * 0.14;
+
+          if (p.id === 'camp') {
+            // Minecraft Stone Cave Shelter + Voxel Campfire!
+            batch.addBox(p.x - 1.5, 0, p.z + 1.2, 1.2, 2.8, 2.2, { top: '#7E878A', side: '#656E70', dark: '#4A5254' });
+            batch.addBox(p.x + 1.5, 0, p.z + 1.2, 1.2, 2.8, 2.2, { top: '#7E878A', side: '#656E70', dark: '#4A5254' });
+            batch.addBox(p.x, 2.6, p.z + 1.2, 4.2, 1.0, 2.4, { top: '#5D994B', side: '#6D7678', dark: '#525A5C' });
+            // Campfire wood blocks
+            batch.addBox(p.x, 0, p.z, 1.5, 0.35, 0.4, { top: '#8B5631', side: '#6D4122', dark: '#4F2E18' });
+            batch.addBox(p.x, 0, p.z, 0.4, 0.35, 1.5, { top: '#8B5631', side: '#6D4122', dark: '#4F2E18' });
+            // Dynamic Voxel Flames!
+            const fH = 0.55 + Math.min(5, cleared) * 0.28 + Math.sin(vTime * 8) * 0.12;
+            batch.addBox(p.x, 0.32, p.z, 0.85, fH, 0.85, { top: '#FFD166', side: '#E85D1F', dark: '#C83F10' }, false);
+            batch.addBox(p.x, 0.32 + fH * 0.5, p.z, 0.48, fH * 0.65, 0.48, { top: '#FFF3B0', side: '#FFD166', dark: '#F4A236' }, false);
+            batch.addLabel(p.x, 3.9, p.z, '🏕️ 洞穴營火（療傷）', isNear ? 'rgba(202,75,22,0.95)' : null);
+          } else if (p.id === 'firesim') {
+            // Black Flint Rock Altar + Glowing Spark Cube!
+            batch.addBox(p.x, 0, p.z, 1.6, 1.3, 1.4, { top: '#4B5558', side: '#333B3E', dark: '#212729' });
+            batch.addBox(p.x + 0.6, 0, p.z - 0.8, 0.9, 0.32, 0.9, { top: '#F0E4CC', side: '#D8C8AA', dark: '#BFA984' });
+            batch.addBox(p.x + 0.3, 1.35 + bob, p.z - 0.2, 0.42, 0.42, 0.42, { top: '#FFF3B0', side: '#F5A623', dark: '#DF5F25' }, false);
+            batch.addLabel(p.x, 2.4, p.z, p.label, isNear ? 'rgba(202,75,22,0.95)' : 'rgba(186,66,18,0.88)', isCleared ? '✓' : '!');
+          } else if (p.id === 'runner') {
+            // Glowing 3D Minecraft Speed Portal Arch!
+            batch.addBox(p.x - 1.0, 0, p.z, 0.55, 2.8, 0.55, { top: '#42525E', side: '#2D3A44', dark: '#1E2830' });
+            batch.addBox(p.x + 1.0, 0, p.z, 0.55, 2.8, 0.55, { top: '#42525E', side: '#2D3A44', dark: '#1E2830' });
+            batch.addBox(p.x, 2.6, p.z, 2.6, 0.55, 0.65, { top: '#F6C245', side: '#DF9E1A', dark: '#B77A0A' });
+            // Glowing energy inner portal
+            batch.addBox(p.x, 0.2, p.z, 1.4, 2.3, 0.16, { top: '#7BF1A8', side: `rgba(244,162,56,${0.62 + Math.sin(vTime * 4) * 0.2})`, dark: '#E26227' }, false);
+            batch.addLabel(p.x, 3.6, p.z, p.label, isNear ? 'rgba(202,75,22,0.96)' : 'rgba(196,76,20,0.9)', isCleared ? '✓' : '!');
+          } else if (p.id === 'handwriting') {
+            // Wooden Sand Writing Desk
+            batch.addBox(p.x, 0, p.z, 1.9, 0.85, 1.4, { top: '#F6E8C8', side: '#9C6940', dark: '#754C2C' });
+            batch.addBox(p.x, 0.85, p.z, 1.3, 0.12, 1.0, { top: '#FFFDF8', side: '#DFD2BC', dark: '#C2B093' });
+            batch.addLabel(p.x, 2.1, p.z, p.label, isNear ? 'rgba(202,75,22,0.95)' : null);
+          } else if (p.id === 'berries') {
+            batch.addBox(p.x, 0, p.z, 1.3, 1.1, 1.3, { top: '#3B8447', side: '#2B6835', dark: '#1D4C25' });
+            batch.addBox(p.x - 0.3, 0.5, p.z - 0.66, 0.25, 0.25, 0.12, { top: '#D93B58', side: '#D93B58', dark: '#A8263F' }, false);
+            batch.addBox(p.x + 0.35, 0.72, p.z - 0.66, 0.25, 0.25, 0.12, { top: '#D93B58', side: '#D93B58', dark: '#A8263F' }, false);
+            batch.addLabel(p.x, 2.0, p.z, p.label, isNear ? 'rgba(202,75,22,0.95)' : null);
+          } else if (p.id === 'dummy') {
+            batch.addBox(p.x, 0, p.z, 0.38, 1.9, 0.38, { top: '#A87447', side: '#8B5A32', dark: '#6B4221' });
+            batch.addBox(p.x, 1.1, p.z, 1.5, 0.35, 0.38, { top: '#C48F5E', side: '#A67244', dark: '#7D512C' });
+            batch.addBox(p.x, 0.9, p.z, 0.85, 0.95, 0.55, { top: '#E85D22', side: '#D99F59', dark: '#B07B3C' });
+            batch.addLabel(p.x, 2.5, p.z, p.label, isNear ? 'rgba(202,75,22,0.95)' : null);
+          } else if (p.sprite === 'porcupine') {
+            // Minecraft Blocky Porcupine King!
+            batch.addBox(p.x, 0, p.z, 1.7, 1.1, 1.4, { top: '#7D5E4D', side: '#654B3D', dark: '#49352B' });
+            batch.addBox(p.x, 1.1 + bob * 0.3, p.z, 1.2, 0.5, 1.0, { top: '#2E2522', side: '#231C1A', dark: '#171210' });
+            batch.addBox(p.x, 1.6 + bob * 0.3, p.z, 0.65, 0.45, 0.65, { top: '#FFD166', side: '#E5A222', dark: '#B77A0A' }); // Crown!
+            batch.addLabel(p.x, 2.7, p.z, p.label, isNear ? 'rgba(202,75,22,0.95)' : null, isCleared ? '✓' : '!');
+          } else if (p.sprite === 'birch') {
+            batch.addBox(p.x, 0.3 + bob, p.z, 1.3, 1.4, 1.3, { top: '#A8D870', side: '#6CA856', dark: '#4B7D3E' });
+            batch.addBox(p.x, 1.7 + bob, p.z, 0.75, 0.75, 0.75, { top: '#F5EFE2', side: '#E5DCC8', dark: '#C4B9A2' });
+            batch.addLabel(p.x, 3.0, p.z, p.label, isNear ? 'rgba(202,75,22,0.95)' : null, isCleared ? '✓' : '!');
+          } else if (p.sprite === 'spirit') {
+            // Floating Minecraft Blaze-style Flame Spirit!
+            batch.addBox(p.x, 0.6 + bob, p.z, 1.1, 1.2, 1.1, { top: '#FFE066', side: '#F07524', dark: '#C84312' });
+            batch.addBox(p.x + Math.cos(vTime * 3) * 0.9, 0.7 + bob, p.z + Math.sin(vTime * 3) * 0.9, 0.25, 0.9, 0.25, { top: '#FFF3B0', side: '#F4A236', dark: '#D6651A' }, false);
+            batch.addBox(p.x - Math.cos(vTime * 3) * 0.9, 0.7 + bob, p.z - Math.sin(vTime * 3) * 0.9, 0.25, 0.9, 0.25, { top: '#FFF3B0', side: '#F4A236', dark: '#D6651A' }, false);
+            batch.addLabel(p.x, 2.7, p.z, p.label, isNear ? 'rgba(202,75,22,0.95)' : null, isCleared ? '✓' : '!');
+          } else if (p.sprite === 'golem') {
+            // Minecraft Iron/Wood Golem!
+            batch.addBox(p.x - 0.42, 0, p.z, 0.5, 1.1, 0.55, { top: '#7A5130', side: '#5E3D22', dark: '#442A16' });
+            batch.addBox(p.x + 0.42, 0, p.z, 0.5, 1.1, 0.55, { top: '#7A5130', side: '#5E3D22', dark: '#442A16' });
+            batch.addBox(p.x, 1.1, p.z, 1.8, 1.35, 1.0, { top: '#53A664', side: '#8B5B36', dark: '#684124' });
+            batch.addBox(p.x, 2.45, p.z, 0.9, 0.85, 0.85, { top: '#A87347', side: '#8C5B35', dark: '#694224' });
+            batch.addLabel(p.x, 3.8, p.z, p.label, isNear ? 'rgba(202,75,22,0.95)' : null, isCleared ? '✓' : '!');
+          } else if (p.sprite === 'bear') {
+            // Towering Minecraft Frost Bear Boss!
+            batch.addBox(p.x, 0, p.z, 2.0, 1.7, 1.8, { top: '#83A3BC', side: '#5E7C94', dark: '#41596E' });
+            batch.addBox(p.x, 1.7 + bob * 0.4, p.z, 1.45, 1.25, 1.35, { top: '#99B8CF', side: '#6E8EA8', dark: '#4E687E' });
+            batch.addBox(p.x - 0.55, 2.9 + bob * 0.4, p.z, 0.38, 0.38, 0.32, { top: '#5E7C94', side: '#4A647A', dark: '#364A5C' });
+            batch.addBox(p.x + 0.55, 2.9 + bob * 0.4, p.z, 0.38, 0.38, 0.32, { top: '#5E7C94', side: '#4A647A', dark: '#364A5C' });
+            batch.addLabel(p.x, 4.0, p.z, p.label, isNear ? 'rgba(202,75,22,0.95)' : 'rgba(30,62,88,0.92)', isCleared ? '✓' : '!');
+          }
+        });
+
+        // 5. Draw 3D Blocky Brian (in Third-Person Mode!)
+        if (!vPlayer.firstPerson) {
+          const swing = Math.sin(vPlayer.step) * 0.25;
+          const py = vPlayer.y;
+          // Legs
+          batch.addBox(vPlayer.x - 0.22, py, vPlayer.z + swing * 0.4, 0.34, 0.72, 0.36, { top: '#3D5266', side: '#334659', dark: '#243342' });
+          batch.addBox(vPlayer.x + 0.22, py, vPlayer.z - swing * 0.4, 0.34, 0.72, 0.36, { top: '#3D5266', side: '#334659', dark: '#243342' });
+          // Torso
+          batch.addBox(vPlayer.x, py + 0.72, vPlayer.z, 0.82, 0.85, 0.48, { top: '#368466', side: '#28664E', dark: '#1C4B39' });
+          // Backpack
+          batch.addBox(vPlayer.x - sinY * 0.32, py + 0.82, vPlayer.z - cosY * 0.32, 0.62, 0.66, 0.3, { top: '#C98142', side: '#A6652E', dark: '#7C481E' });
+          // Head (Minecraft Cube!)
+          batch.addBox(vPlayer.x, py + 1.57, vPlayer.z, 0.74, 0.74, 0.74, { top: '#5D3A24', side: '#F4C9A1', dark: '#DAA77B' });
+          // Hair cap
+          batch.addBox(vPlayer.x, py + 2.15, vPlayer.z, 0.78, 0.2, 0.78, { top: '#6D452B', side: '#5D3A24', dark: '#452A19' }, false);
+          // Gleaming Voxel Hatchet in hand
+          batch.addBox(vPlayer.x + cosY * 0.56, py + 0.95 + Math.abs(swing) * 0.3, vPlayer.z - sinY * 0.56, 0.16, 0.75, 0.16, { top: '#A87042', side: '#8B5932', dark: '#6B4222' });
+          batch.addBox(vPlayer.x + cosY * 0.62 + sinY * 0.15, py + 1.48 + Math.abs(swing) * 0.3, vPlayer.z - sinY * 0.62 + cosY * 0.15, 0.34, 0.3, 0.18, { top: '#EEF5F7', side: '#CAD8DC', dark: '#8A9AA0' });
+        }
+
+        batch.flush(vctx);
+
+        // 6. First-Person Held Voxel Hatchet + Crosshair!
+        if (vPlayer.firstPerson) {
+          // Crisp Minecraft Center Crosshair
+          vctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; vctx.lineWidth = 2;
+          vctx.beginPath();
+          vctx.moveTo(VW / 2 - 8, VH / 2); vctx.lineTo(VW / 2 + 8, VH / 2);
+          vctx.moveTo(VW / 2, VH / 2 - 8); vctx.lineTo(VW / 2, VH / 2 + 8);
+          vctx.stroke();
+
+          // Bobbing Blocky Hatchet bottom-right
+          const bobX = Math.sin(vPlayer.step) * 8;
+          const bobY = Math.abs(Math.cos(vPlayer.step)) * 10;
+          vctx.save();
+          vctx.translate(VW - 120 + bobX, VH - 68 + bobY);
+          vctx.rotate(-0.32);
+          vctx.fillStyle = '#8B5830'; vctx.fillRect(-10, -20, 22, 120);
+          vctx.fillStyle = '#6B4120'; vctx.fillRect(6, -20, 6, 120);
+          vctx.fillStyle = '#DCE6E8'; vctx.fillRect(-52, -46, 68, 42);
+          vctx.fillStyle = '#F7FCFD'; vctx.fillRect(-52, -46, 16, 42);
+          vctx.strokeStyle = '#39464A'; vctx.lineWidth = 3; vctx.strokeRect(-52, -46, 68, 42);
+          vctx.restore();
+        }
+
+        // 7. Crisp Corner Minimap Radar (bottom-right of 3D viewport)
+        const mmS = 104, mmX = VW - mmS - 12, mmY = VH - mmS - 12;
+        vctx.fillStyle = 'rgba(18, 30, 24, 0.82)';
+        vctx.beginPath(); vctx.roundRect(mmX, mmY, mmS, mmS, 12); vctx.fill();
+        vctx.strokeStyle = 'rgba(255,255,255,0.22)'; vctx.lineWidth = 1.5; vctx.stroke();
+
+        const toMM = (wx, wz) => [
+          mmX + ((wx + 15) / 31) * mmS,
+          mmY + mmS - ((wz + 11) / 30) * mmS
+        ];
+        WORLD_POIS.forEach(p => {
+          const [mx, my] = toMM(p.x, p.z);
+          const done = (p.id in rpg.stars) && rpg.stars[p.id] > 0;
+          vctx.fillStyle = done ? '#52D18C' : (p.id === 'runner' || p.id === 'firesim' ? '#FFD166' : (p.kind === 'boss' ? '#F25C3B' : '#7BC4E8'));
+          vctx.beginPath(); vctx.arc(mx, my, 3.6, 0, Math.PI * 2); vctx.fill();
+        });
+        const [pmx, pmy] = toMM(vPlayer.x, vPlayer.z);
+        vctx.fillStyle = '#FFF';
+        vctx.beginPath(); vctx.arc(pmx, pmy, 4.2, 0, Math.PI * 2); vctx.fill();
+        vctx.strokeStyle = '#FFD166'; vctx.lineWidth = 2;
+        vctx.beginPath(); vctx.moveTo(pmx, pmy); vctx.lineTo(pmx + Math.sin(vPlayer.yaw) * 11, pmy - Math.cos(vPlayer.yaw) * 11); vctx.stroke();
+      }
+
+      function voxelLoop() {
+        if (document.getElementById('view-map').classList.contains('active')) {
+          updateVoxelWorld();
+          drawVoxelWorld();
+        }
+        requestAnimationFrame(voxelLoop);
+      }
+
+      function updateNearbyPrompt() {
+        const titleEl = document.getElementById('nearby-title');
+        const descEl = document.getElementById('nearby-desc');
+        const btn = document.getElementById('btn-interact');
+        if (currentNearby) {
+          titleEl.textContent = `${currentNearby.icon} ${currentNearby.label}`;
+          descEl.textContent = currentNearby.desc;
+          btn.disabled = false;
+          btn.textContent = currentNearby.kind === 'boss' ? '⚔️ 迎戰方塊頭目！' : (currentNearby.id === 'runner' ? '⚡ 開始極速跑酷！' : (currentNearby.id === 'firesim' ? '🔥 開始實境生火！' : '✨ 立即互動'));
+        } else {
+          titleEl.textContent = '🧊 探索 3D 方塊北方森林';
+          descEl.innerHTML = '<strong>WASD／方向鍵</strong>移動、<strong>滑鼠拖曳／QE</strong>轉向、<strong>Shift</strong>衝刺、<strong>空白鍵</strong>跳躍！點右側任務自動奔向據點。';
+          btn.disabled = true;
+          btn.textContent = '👣 靠近方塊據點互動';
+        }
+      }
+
+      function walkToPoi(poiId) {
+        const poi = WORLD_POIS.find(p => p.id === poiId);
+        if (!poi) return;
+        showView('map');
+        vPlayer.autoTarget = { x: poi.x, z: poi.z };
+        vPlayer.pendingPoi = poi;
+      }
+
+      function triggerPoi(poi) {
+        if (!poi) return;
+        playSound('flip');
+        if (poi.id === 'camp') {
+          rpg.hp = rpg.maxHp; rpg.sp = rpg.maxSp;
+          playSound('heal');
+          addLog('🏕️ 在 3D 方塊洞穴營火休養療傷，HP 與火種值全滿！');
+          showToast('🔥 營火療傷完成！HP 與火種值已全滿！');
+          writeSave(); updateHudUI();
+        } else if (poi.id === 'runner') showView('runner');
+        else if (poi.id === 'firesim') showView('firesim');
+        else if (poi.id === 'handwriting') showView('handwriting');
+        else if (poi.id === 'berries') openBerryForageStage();
+        else if (poi.id === 'dummy') openTrainingDummyStage();
+        else if (poi.id === 'stage1') openStage1();
+        else if (poi.id === 'stage2') openStage2();
+        else if (poi.id === 'stage3') openStage3();
+        else if (poi.id === 'stage4') openStage4();
+        else if (poi.id === 'stage5') openStage5();
+      }
+
+      /* ================================================================
+         5. ⚡ NEW HIGH-SPEED GAME: 3D VOXEL LIGHTNING RUNNER (荒野閃電跑酷!)
+      ================================================================ */
+      const rCanvas = document.getElementById('runner-canvas');
+      const RW = 840, RH = 460;
+      const rctx = setupHiDPI(rCanvas, RW, RH);
+
+      const runner = {
+        active: false,
+        lane: 0, // -1, 0, 1
+        x: 0,
+        y: 0,
+        vy: 0,
+        speed: 0.56,
+        baseSpeed: 0.56,
+        turboTimer: 0,
+        shake: 0,
+        hearts: 3,
+        score: 0,
+        combo: 1,
+        gatesCleared: 0,
+        targetGates: 8,
+        trackOffset: 0,
+        step: 0,
+        entities: [], // { type: 'porcupine'|'log'|'fuel'|'gate', lane, z, qData, hit }
+        particles: [],
+        spawnTick: 0,
+        gateCooldown: 100,
+        gatePool: []
+      };
+
+      function startRunnerGame() {
+        runner.active = true;
+        runner.lane = 0; runner.x = 0; runner.y = 0; runner.vy = 0;
+        runner.baseSpeed = 0.54; runner.speed = 0.54; runner.turboTimer = 0; runner.shake = 0;
+        runner.hearts = 3; runner.score = 0; runner.combo = 1; runner.gatesCleared = 0;
+        runner.trackOffset = 0; runner.step = 0;
+        runner.entities = []; runner.particles = [];
+        runner.spawnTick = 20; runner.gateCooldown = 85;
+        runner.gatePool = shuffle(RUNNER_GATES);
+        document.getElementById('runner-overlay').style.display = 'none';
+        document.getElementById('runner-q-banner').classList.remove('show');
+        playSound('boost');
+        updateRunnerHud();
+      }
+
+      function updateRunnerHud(inFocus) {
+        document.getElementById('run-hearts').textContent = '❤️'.repeat(Math.max(0, runner.hearts)) + '🖤'.repeat(Math.max(0, 3 - runner.hearts));
+        document.getElementById('run-score').textContent = `分數：${runner.score}`;
+        document.getElementById('run-combo').textContent = `Combo ×${runner.combo}`;
+        const spdEl = document.getElementById('run-speed');
+        if (inFocus) {
+          spdEl.textContent = '⏱ 專注答題中（緩速）';
+          spdEl.style.color = '#FFD166';
+        } else {
+          const kmh = Math.round(runner.speed * 86 + (runner.turboTimer > 0 ? 38 : 0));
+          spdEl.textContent = runner.turboTimer > 0 ? `🔥 渦輪 ${kmh} km/h` : `⚡ ${kmh} km/h`;
+          spdEl.style.color = runner.turboTimer > 0 ? '#FFD166' : '#7BF1A8';
+        }
+        document.getElementById('run-gates').textContent = `衝破門：${runner.gatesCleared} / ${runner.targetGates}`;
+      }
+
+      function runnerJump() {
+        if (!runner.active) return;
+        if (runner.y <= 0.02) { runner.vy = 0.36; playSound('jump'); }
+      }
+      function runnerMoveLane(delta) {
+        if (!runner.active) return;
+        const nl = Math.max(-1, Math.min(1, runner.lane + delta));
+        if (nl !== runner.lane) { runner.lane = nl; playSound('flip'); }
+      }
+
+      function endRunnerGame(won) {
+        runner.active = false;
+        document.getElementById('runner-q-banner').classList.remove('show');
+        if (runner.score > rpg.runnerBest) rpg.runnerBest = runner.score;
+        document.getElementById('runner-best-txt').textContent = String(rpg.runnerBest);
+
+        const stars = won ? (runner.hearts === 3 ? 3 : (runner.hearts === 2 ? 2 : 1)) : (runner.gatesCleared >= 4 ? 1 : 0);
+        const expEarned = Math.max(20, Math.round(runner.score / 22));
+        if (stars > 0) awardStageStars('runner', stars);
+        if (won) { rpg.berries += 2; playSound('fanfare'); }
+        gainExp(expEarned);
+        addLog(`⚡ 3D極速跑酷結束！得分 ${runner.score}（衝破 ${runner.gatesCleared} 門），+${expEarned} EXP！`);
+
+        const ov = document.getElementById('runner-overlay');
+        const inner = document.getElementById('runner-overlay-inner');
+        ov.style.display = 'flex';
+        inner.innerHTML = `
+          <div style="font-size:30px; color:var(--gold-500); letter-spacing:5px; margin-bottom:4px;">
+            ${[1,2,3].map(n => n <= stars ? '★' : '<span style="color:#DDD;">★</span>').join('')}
+          </div>
+          <h2 style="margin:0 0 6px; font-size:20px; color:${won ? 'var(--success-ink)' : 'var(--ember-600)'};">
+            ${won ? '🏆 極速通關！閃電衝破 8 道語文門！' : '💥 跑酷結束！再衝一次刷新紀錄！'}
+          </h2>
+          <p style="margin:0 0 12px; font-size:13.5px; color:var(--ink-secondary);">
+            本次得分 <strong>${runner.score}</strong>（最高紀錄 ${rpg.runnerBest}）<br />
+            獲得 <strong>+${expEarned} EXP</strong>${won ? ' 與 <strong>🫐 覆盆子 ×2</strong>' : ''}！
+          </p>
+          <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+            <button id="btn-run-retry" class="btn-primary" type="button">⚡ 再衝刺一次！</button>
+            <button id="btn-run-back" class="btn-pine" type="button">🧊 回 3D 方塊世界</button>
+          </div>
+        `;
+        document.getElementById('btn-run-retry').addEventListener('click', startRunnerGame);
+        document.getElementById('btn-run-back').addEventListener('click', () => showView('map'));
+      }
+
+      function spawnRunnerBurst(sx, sy, col, cnt) {
+        for (let i = 0; i < cnt; i++) {
+          const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 6;
+          runner.particles.push({ x: sx, y: sy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 1, col, sz: 4 + Math.random() * 5 });
+        }
+      }
+
+      function updateAndDrawRunner() {
+        if (!document.getElementById('view-runner').classList.contains('active')) {
+          requestAnimationFrame(updateAndDrawRunner);
+          return;
+        }
+
+        if (runner.active) {
+          // Check if a Quiz Gate is currently in the Focus Decision Window
+          const activeGate = runner.entities.find(e => e.type === 'gate' && !e.hit && e.z > 2.4 && e.z < 58);
+          const inFocusSlowMo = Boolean(activeGate && activeGate.z < 46);
+
+          let curSpeed = runner.speed + (runner.turboTimer > 0 ? 0.44 : 0);
+          if (inFocusSlowMo) {
+            // Focus Slow-Motion gives ~4.5 seconds of calm reading & lane selection time!
+            curSpeed = Math.min(curSpeed, 0.175);
+          }
+
+          if (runner.turboTimer > 0) runner.turboTimer--;
+          if (runner.shake > 0) runner.shake--;
+
+          runner.trackOffset = (runner.trackOffset + curSpeed) % 4;
+          runner.step += curSpeed * 0.68;
+          runner.x += (runner.lane * 2.4 - runner.x) * 0.28;
+          if (runner.y > 0 || runner.vy !== 0) {
+            runner.y += runner.vy; runner.vy -= 0.025;
+            if (runner.y <= 0) { runner.y = 0; runner.vy = 0; }
+          }
+          runner.score += Math.round(curSpeed * 2);
+
+          // Spawn logic: never spawn obstacles while a quiz gate is approaching so player can focus on answering!
+          runner.spawnTick--;
+          if (!activeGate) runner.gateCooldown--;
+
+          if (runner.gateCooldown <= 0 && !activeGate) {
+            const qData = runner.gatePool.length ? runner.gatePool.pop() : shuffle(RUNNER_GATES)[0];
+            runner.entities.push({ type: 'gate', z: 54, qData, hit: false });
+            runner.gateCooldown = Math.max(95, 130 - runner.gatesCleared * 4);
+            runner.spawnTick = 55;
+          } else if (runner.spawnTick <= 0 && !activeGate) {
+            const l = [-1, 0, 1][Math.floor(Math.random() * 3)];
+            const roll = Math.random();
+            if (roll < 0.44) runner.entities.push({ type: 'porcupine', lane: l, z: 46, hit: false });
+            else if (roll < 0.72) runner.entities.push({ type: 'log', lane: l, z: 46, hit: false });
+            else runner.entities.push({ type: 'fuel', lane: l, z: 46, hit: false });
+            runner.spawnTick = Math.max(18, 34 - runner.gatesCleared * 2);
+          }
+
+          // Update entities & collisions
+          let upcomingGate = null;
+          for (let i = runner.entities.length - 1; i >= 0; i--) {
+            const en = runner.entities[i];
+            en.z -= curSpeed;
+
+            if (en.type === 'gate' && !en.hit && en.z > 2.0 && en.z < 55) {
+              if (!upcomingGate || en.z < upcomingGate.z) upcomingGate = en;
+            }
+
+            if (!en.hit && en.z <= 2.4 && en.z >= 0.4) {
+              if (en.type === 'gate') {
+                en.hit = true;
+                const playerGateIdx = runner.lane + 1; // 0,1,2
+                if (playerGateIdx === en.qData.ans) {
+                  runner.gatesCleared++;
+                  runner.combo++;
+                  runner.score += 150 * runner.combo;
+                  runner.turboTimer = 56;
+                  runner.baseSpeed = Math.min(0.88, runner.baseSpeed + 0.035);
+                  runner.speed = runner.baseSpeed;
+                  playSound('boost');
+                  spawnRunnerBurst(RW / 2 + runner.lane * 140, RH * 0.62, '#FFD166', 28);
+                  showToast(`⚡ 答對衝破！渦輪狂衝！+${150 * runner.combo} 分！`);
+                  if (runner.gatesCleared >= runner.targetGates) {
+                    updateRunnerHud(false);
+                    endRunnerGame(true);
+                  }
+                } else {
+                  runner.hearts--;
+                  runner.combo = 1;
+                  runner.shake = 14;
+                  playSound('hit');
+                  spawnRunnerBurst(RW / 2, RH * 0.6, '#FF6B6B', 16);
+                  showToast(`💥 撞錯門！正確答案是「${en.qData.opts[en.qData.ans]}」！`);
+                  if (runner.hearts <= 0) { updateRunnerHud(false); endRunnerGame(false); }
+                }
+              } else if (en.lane === runner.lane) {
+                if (en.type === 'fuel') {
+                  en.hit = true;
+                  runner.score += 50 * runner.combo;
+                  playSound('correct');
+                  spawnRunnerBurst(RW / 2 + runner.lane * 120, RH * 0.72, '#F7BA41', 12);
+                } else if (runner.y < 0.85) {
+                  en.hit = true;
+                  runner.hearts--;
+                  runner.combo = 1;
+                  runner.shake = 14;
+                  playSound('hit');
+                  showToast('🦔 撞到荒野障礙！記得左右閃避或按空白鍵跳躍！');
+                  if (runner.hearts <= 0) { updateRunnerHud(false); endRunnerGame(false); }
+                }
+              }
+            }
+            if (en.z < -4) runner.entities.splice(i, 1);
+          }
+
+          // Synchronized Mid-Screen Question + 3-Lane Option Card (eyes stay right on the track!)
+          const qBan = document.getElementById('runner-q-banner');
+          if (upcomingGate) {
+            const pct = Math.max(0, Math.min(100, ((upcomingGate.z - 2.4) / 51.6) * 100));
+            const selIdx = runner.lane + 1;
+            const laneNames = ['◀ 左道', '中道', '右道 ▶'];
+            qBan.innerHTML = `
+              <div class="rq-title">🚪 ${upcomingGate.qData.q}</div>
+              <div class="rq-lanes">
+                ${upcomingGate.qData.opts.map((opt, oi) => `
+                  <div class="rq-opt ${oi === selIdx ? 'selected' : ''}">
+                    <small>${laneNames[oi]}${oi === selIdx ? '（目前車道）' : ''}</small>
+                    ${opt}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="rq-timer-track"><div class="rq-timer-fill" style="width:${pct}%"></div></div>
+            `;
+            qBan.classList.add('show');
+          } else {
+            qBan.classList.remove('show');
+          }
+          updateRunnerHud(inFocusSlowMo);
+        }
+
+        // Update burst particles
+        for (let i = runner.particles.length - 1; i >= 0; i--) {
+          const p = runner.particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.life -= 0.03;
+          if (p.life <= 0) runner.particles.splice(i, 1);
+        }
+
+        // ===== DRAW 3D VOXEL RUNNER SCENE =====
+        rctx.save();
+        if (runner.shake > 0) {
+          rctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+        }
+
+        // Sunset Sky for exciting speed atmosphere!
+        const rSky = rctx.createLinearGradient(0, 0, 0, RH * 0.58);
+        rSky.addColorStop(0, '#274C6B');
+        rSky.addColorStop(0.55, '#D97B4A');
+        rSky.addColorStop(1, '#F6C26B');
+        rctx.fillStyle = rSky; rctx.fillRect(0, 0, RW, RH);
+        rctx.fillStyle = '#3B663B'; rctx.fillRect(0, RH * 0.42, RW, RH * 0.58);
+
+        // Dynamic FOV widens during Turbo Boost for real speed sensation!
+        const fov = runner.turboTimer > 0 ? 450 : 520;
+        const batch = createVoxelBatch(runner.x * 0.45, 3.15, -3.4, 0, 0.22, fov, RW, RH);
+
+        // 3-Lane Scrolling Voxel Track & Flanking Trees
+        for (let tz = 56; tz >= -2; tz -= 4) {
+          const z = tz - runner.trackOffset;
+          const alt = Math.floor((tz) / 4) % 2 === 0;
+          // Grass shoulders
+          batch.addFlatTile(-7.2, 0, z, 6.2, 4, alt ? '#4D8240' : '#457639', 'rgba(0,0,0,0.06)');
+          batch.addFlatTile(7.2, 0, z, 6.2, 4, alt ? '#4D8240' : '#457639', 'rgba(0,0,0,0.06)');
+          // 3 Dirt/Stone Runner Lanes (-2.4, 0, +2.4)
+          [-2.4, 0, 2.4].forEach((lx, li) => {
+            batch.addFlatTile(lx, 0, z, 2.25, 4, (alt ^ (li === 1)) ? '#C9AE82' : '#BE9F71', 'rgba(0,0,0,0.12)');
+          });
+          // Speeding flanking Minecraft Pine/Birch Trees!
+          if (tz % 8 === 0) {
+            [-6.4, 6.4].forEach(tx => {
+              batch.addBox(tx, 0, z, 0.85, 2.6, 0.85, { top: '#6D4829', side: '#5A3A20', dark: '#422915' });
+              batch.addBox(tx, 2.1, z, 2.6, 1.4, 2.6, { top: '#2E6A47', side: '#215336', dark: '#173A26' });
+              batch.addBox(tx, 3.5, z, 1.5, 1.1, 1.5, { top: '#3B8258', side: '#2B6443', dark: '#1E4A30' });
+            });
+          }
+        }
+
+        // Draw Obstacles, Fuel Cubes & 3-Lane Quiz Portals!
+        const gateLabels = [];
+        runner.entities.forEach(en => {
+          if (en.hit) return;
+          if (en.type === 'porcupine') {
+            const ex = en.lane * 2.4;
+            batch.addBox(ex, 0, en.z, 1.45, 0.95, 1.1, { top: '#785A4A', side: '#5C4336', dark: '#3E2C23' });
+            batch.addBox(ex, 0.95, en.z, 1.1, 0.4, 0.85, { top: '#251E1C', side: '#1D1715', dark: '#14100E' });
+          } else if (en.type === 'log') {
+            const ex = en.lane * 2.4;
+            batch.addBox(ex, 0, en.z, 2.0, 0.72, 0.72, { top: '#8B5932', side: '#6E4322', dark: '#4F2F17' });
+          } else if (en.type === 'fuel') {
+            const ex = en.lane * 2.4;
+            const fy = 0.55 + Math.sin(runner.step * 0.4 + en.z) * 0.2;
+            batch.addBox(ex, fy, en.z, 0.65, 0.65, 0.65, { top: '#FFF3B0', side: '#F6BA38', dark: '#DF7A1E' });
+          } else if (en.type === 'gate') {
+            const portalColors = ['#3B8EA5', '#D96B27', '#3E8E5A'];
+            [-1, 0, 1].forEach((ln, gi) => {
+              const gx = ln * 2.4;
+              batch.addBox(gx - 0.95, 0, en.z, 0.3, 2.8, 0.35, { top: '#F6C245', side: '#38464E', dark: '#242E34' });
+              batch.addBox(gx + 0.95, 0, en.z, 0.3, 2.8, 0.35, { top: '#F6C245', side: '#38464E', dark: '#242E34' });
+              batch.addBox(gx, 2.65, en.z, 2.2, 0.38, 0.4, { top: '#FFD166', side: portalColors[gi], dark: '#242E34' });
+              batch.addBox(gx, 0.1, en.z, 1.65, 2.5, 0.12, { top: portalColors[gi], side: portalColors[gi] + '99', dark: portalColors[gi] }, false);
+              const pt = batch.proj(gx, 1.9, en.z);
+              if (pt) gateLabels.push({ x: pt.x, y: pt.y, z: pt.z, txt: en.qData.opts[gi], bg: portalColors[gi] });
+            });
+          }
+        });
+
+        // Draw Sprinting Blocky Brian!
+        const sw = Math.sin(runner.step) * 0.35;
+        const py = runner.y;
+        batch.addBox(runner.x - 0.22, py, 1.6 + sw * 0.4, 0.35, 0.72, 0.35, { top: '#3D5266', side: '#334659', dark: '#243342' });
+        batch.addBox(runner.x + 0.22, py, 1.6 - sw * 0.4, 0.35, 0.72, 0.35, { top: '#3D5266', side: '#334659', dark: '#243342' });
+        batch.addBox(runner.x, py + 0.72, 1.6, 0.84, 0.86, 0.48, { top: '#368466', side: '#28664E', dark: '#1C4B39' });
+        batch.addBox(runner.x, py + 0.82, 1.3, 0.62, 0.64, 0.28, { top: '#C98142', side: '#A6652E', dark: '#7C481E' });
+        batch.addBox(runner.x, py + 1.58, 1.6, 0.74, 0.74, 0.74, { top: '#5D3A24', side: '#F4C9A1', dark: '#DAA77B' });
+        batch.addBox(runner.x + 0.58, py + 0.95 + Math.abs(sw) * 0.25, 1.85, 0.16, 0.72, 0.16, { top: '#A87042', side: '#8B5932', dark: '#6B4222' });
+        batch.addBox(runner.x + 0.64, py + 1.45 + Math.abs(sw) * 0.25, 1.98, 0.32, 0.28, 0.18, { top: '#EEF5F7', side: '#CAD8DC', dark: '#8A9AA0' });
+
+        batch.flush(rctx);
+
+        // Draw Crisp 3D Gate Option Signs (so players can read clearly at high speed!)
+        gateLabels.sort((a, b) => b.z - a.z).forEach(gl => {
+          const scale = Math.max(0.65, Math.min(1.28, 18 / Math.max(6, gl.z)));
+          rctx.save();
+          rctx.translate(gl.x, gl.y);
+          rctx.scale(scale, scale);
+          rctx.font = '900 18px "Noto Sans TC", sans-serif';
+          const tw = Math.max(64, rctx.measureText(gl.txt).width + 20);
+          rctx.fillStyle = 'rgba(255, 253, 248, 0.96)';
+          rctx.strokeStyle = gl.bg; rctx.lineWidth = 3;
+          rctx.beginPath(); rctx.roundRect(-tw / 2, -18, tw, 36, 10); rctx.fill(); rctx.stroke();
+          rctx.fillStyle = '#1A2620'; rctx.textAlign = 'center'; rctx.textBaseline = 'middle';
+          rctx.fillText(gl.txt, 0, 1);
+          rctx.restore();
+        });
+
+        // Radial Speed Lines (Always subtle at high speed, intense during Turbo Boost!)
+        if (runner.active && (runner.turboTimer > 0 || runner.speed > 0.62)) {
+          const lineCnt = runner.turboTimer > 0 ? 18 : 8;
+          rctx.strokeStyle = runner.turboTimer > 0 ? 'rgba(255, 230, 128, 0.55)' : 'rgba(255, 255, 255, 0.25)';
+          rctx.lineWidth = runner.turboTimer > 0 ? 3 : 1.5;
+          for (let i = 0; i < lineCnt; i++) {
+            const ang = (i / lineCnt) * Math.PI * 2 + runner.step * 0.05;
+            const r1 = 160 + ((runner.step * 18 + i * 37) % 120);
+            rctx.beginPath();
+            rctx.moveTo(RW / 2 + Math.cos(ang) * r1, RH * 0.45 + Math.sin(ang) * r1 * 0.6);
+            rctx.lineTo(RW / 2 + Math.cos(ang) * (r1 + 95), RH * 0.45 + Math.sin(ang) * (r1 + 95) * 0.6);
+            rctx.stroke();
+          }
+        }
+
+        // Voxel Burst Particles
+        runner.particles.forEach(p => {
+          rctx.globalAlpha = Math.max(0, p.life);
+          rctx.fillStyle = p.col;
+          rctx.fillRect(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz);
+        });
+        rctx.globalAlpha = 1;
+        rctx.restore();
+
+        requestAnimationFrame(updateAndDrawRunner);
+      }
+
+      /* ================================================================
+         6. 🔥 BRIAN'S FIRE-MAKING SIMULATOR (4 Interactive Phases)
+      ================================================================ */
+      const simCanvas = document.getElementById('fire-sim-canvas');
+      const SIM_W = 560, SIM_H = 390;
+      const sctx = setupHiDPI(simCanvas, SIM_W, SIM_H);
+
+      const sim = {
+        step: 1, tinder: null, strikesOk: 0, gaugePos: 12, gaugeDir: 1, hatchetAnim: 0,
+        blowing: false, windForce: 0, ignition: 0, twigsFed: 0, logsFed: 0, hunger: 100, mistakes: 0,
+        sparks: [], smoke: [], airLines: [], t: 0, feedback: ''
+      };
+
+      function resetFireSim() {
+        sim.step = 1; sim.tinder = null; sim.strikesOk = 0; sim.gaugePos = 15; sim.gaugeDir = 1;
+        sim.hatchetAnim = 0; sim.blowing = false; sim.windForce = 0; sim.ignition = 0;
+        sim.twigsFed = 0; sim.logsFed = 0; sim.hunger = 100; sim.mistakes = 0;
+        sim.sparks = []; sim.smoke = []; sim.airLines = []; sim.feedback = '';
+        renderFireSimUI();
+      }
+
+      function spawnSimSparks(cnt) {
+        for (let i = 0; i < cnt; i++) {
+          const ang = -Math.PI * 0.85 + Math.random() * Math.PI * 0.75, spd = 2.2 + Math.random() * 4.5;
+          sim.sparks.push({ x: 245, y: 248, vx: Math.cos(ang) * spd + 1.1, vy: Math.sin(ang) * spd, life: 1, decay: 0.018 + Math.random() * 0.02, r: 3 + Math.random() * 3, col: Math.random() > 0.35 ? '#FFE074' : '#F48B36' });
+        }
+      }
+
+      function performHatchetStrike() {
+        if (sim.step !== 2) return;
+        sim.hatchetAnim = 1; playSound('spark');
+        if (sim.gaugePos >= 36 && sim.gaugePos <= 64) {
+          sim.strikesOk++; spawnSimSparks(28); playSound('correct');
+          if (sim.strikesOk >= 3) { sim.step = 3; sim.feedback = ''; showToast('✨ 火星竄進白樺樹皮了！快按住輕柔吹氣！'); }
+          else sim.feedback = `✅ 精準擊中黑岩！一串火花落進白樺樹皮（${sim.strikesOk}/3）！`;
+        } else {
+          sim.mistakes++; spawnSimSparks(5); playSound('wrong');
+          sim.feedback = sim.gaugePos < 36 ? '💡 太輕了，什麼也沒有！等指針滑進金色區再敲！' : '💡 敲偏了！看準金色區再揮斧！';
+        }
+        renderFireSimUI();
+      }
+
+      function renderFireSimUI() {
+        document.querySelectorAll('#sim-step-chips .sim-step-chip').forEach(ch => {
+          const n = Number(ch.dataset.simStep);
+          ch.classList.toggle('active', sim.step === n);
+          ch.classList.toggle('done', sim.step > n);
+        });
+        const box = document.getElementById('fire-sim-controls');
+        if (sim.step === 1) {
+          box.innerHTML = `
+            <span class="q-type-pill" style="margin:0; align-self:flex-start;">步驟 1 / 4・尋找細軟火種</span>
+            <h3 style="margin:0; font-size:18px;">幫布萊恩挑選最適合引燃火星的材料！</h3>
+            <p style="margin:0; font-size:13px; color:var(--ink-secondary);">課文提示：火花需要「絨毛般既細又軟、像紙一樣」的東西才能著火。</p>
+            <div class="tinder-cards">
+              <button type="button" class="tinder-btn" data-tinder="grass"><span style="font-size:25px;">🌾</span><span><strong>外頭撿來的乾草堆</strong><br /><span style="font-size:12px; color:var(--ink-secondary);">隨手可得，但較粗硬</span></span></button>
+              <button type="button" class="tinder-btn" data-tinder="stone"><span style="font-size:25px;">🪨</span><span><strong>湖邊平滑的小石塊</strong><br /><span style="font-size:12px; color:var(--ink-secondary);">堅硬冰涼的石頭</span></span></button>
+              <button type="button" class="tinder-btn" data-tinder="birch"><span style="font-size:25px;">🌿</span><span><strong>白樺樹皮卷鬚（棒球大小）</strong><br /><span style="font-size:12px; color:var(--ink-secondary);">如薄紙般細軟白皮，富含油脂</span></span></button>
+            </div>
+            <div class="feedback-box ${sim.feedback ? 'show no' : ''}">${sim.feedback}</div>
+          `;
+          box.querySelectorAll('[data-tinder]').forEach(btn => btn.addEventListener('click', () => {
+            const ch = btn.dataset.tinder;
+            if (ch === 'birch') { sim.tinder = 'birch'; sim.step = 2; sim.feedback = ''; playSound('correct'); renderFireSimUI(); }
+            else if (ch === 'grass') { sim.tinder = 'grass'; sim.mistakes++; spawnSimSparks(10); playSound('wrong'); sim.feedback = '<strong>🌾 眼巴巴看火花熄滅了！</strong>乾草太粗，找更像紙張般細軟的樹皮卷鬚吧！'; renderFireSimUI(); }
+            else { sim.mistakes++; playSound('wrong'); sim.feedback = '<strong>🪨 石頭不能燃燒喔！</strong>想想湖畔哪種白色樹皮像紙張？'; renderFireSimUI(); }
+          }));
+        } else if (sim.step === 2) {
+          box.innerHTML = `
+            <span class="q-type-pill" style="margin:0; align-self:flex-start;">步驟 2 / 4・手斧敲擊黑岩</span>
+            <h3 style="margin:0; font-size:18px;">抓準金色區域，揮動手斧敲出熾熱火花！</h3>
+            <p style="margin:0; font-size:13px; color:var(--ink-secondary);">指針滑進<strong>金色區</strong>時點擊敲擊（成功 <strong>${sim.strikesOk} / 3</strong> 次）。</p>
+            <div class="gauge-box"><div class="gauge-sweet" style="left:36%; width:28%;"></div><div class="gauge-needle" id="sim-strike-needle" style="left:${sim.gaugePos}%;"></div></div>
+            <button type="button" class="btn-primary" id="btn-sim-strike" style="width:100%; padding:13px; font-size:16px;">🪓 揮動手斧敲黑岩！（或按空白鍵）</button>
+            <div class="feedback-box ${sim.feedback ? 'show ' + (sim.feedback.startsWith('✅') ? 'ok' : 'no') : ''}">${sim.feedback}</div>
+          `;
+          document.getElementById('btn-sim-strike').addEventListener('click', performHatchetStrike);
+        } else if (sim.step === 3) {
+          box.innerHTML = `
+            <span class="q-type-pill" style="margin:0; align-self:flex-start;">步驟 3 / 4・輕柔吹氣供氧</span>
+            <h3 style="margin:0; font-size:18px;">按住按鈕「輕輕吹氣」，把火星變成紅炭烈焰！</h3>
+            <p style="margin:0; font-size:13px; color:var(--ink-secondary);">風力保持在<strong>金色區</strong>點火！衝進右側紅色區（太賣力）會把火吹熄喔！</p>
+            <div><div class="meter-label"><span>💨 吹氣風力</span><span id="sim-wind-txt">0%</span></div><div class="gauge-box"><div class="gauge-sweet" style="left:32%; width:44%;"></div><div class="gauge-danger" style="width:20%;"></div><div class="gauge-needle" id="sim-wind-needle" style="left:2%;"></div></div></div>
+            <div><div class="meter-label"><span>🔥 火蟲→紅炭→烈焰進度</span><span id="sim-ign-txt">${Math.round(sim.ignition)}%</span></div><div class="bar-track"><div class="bar-fill sp" id="sim-ign-bar" style="width:${sim.ignition}%"></div></div></div>
+            <button type="button" class="hold-blow-btn" id="btn-sim-blow">💨 按住輕柔吹氣（放開減弱風力）</button>
+            <div class="feedback-box ${sim.feedback ? 'show no' : ''}">${sim.feedback}</div>
+          `;
+          const b = document.getElementById('btn-sim-blow');
+          const on = e => { e.preventDefault(); sim.blowing = true; b.classList.add('blowing'); playSound('whoosh'); };
+          const off = () => { sim.blowing = false; b.classList.remove('blowing'); };
+          b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off);
+        } else if (sim.step === 4) {
+          box.innerHTML = `
+            <span class="q-type-pill" style="margin:0; align-self:flex-start;">步驟 4 / 4・餵食飢渴好火伴</span>
+            <h3 style="margin:0; font-size:18px;">「火！有火了！」快依序添加燃料穩住火勢！</h3>
+            <p style="margin:0; font-size:13px; color:var(--ink-secondary);">先丟 <strong>3 把枯細樹枝</strong>（${sim.twigsFed}/3），再放 <strong>2 根粗壯木頭</strong>（${sim.logsFed}/2）！</p>
+            <div><div class="meter-label"><span>🔥 火焰活力</span><span id="sim-hunger-txt">${Math.round(sim.hunger)}%</span></div><div class="bar-track"><div class="bar-fill hp" id="sim-hunger-bar" style="width:${sim.hunger}%"></div></div></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <button type="button" class="btn-pine" id="btn-feed-twig" style="padding:12px;">🌱 枯細樹枝 (${sim.twigsFed}/3)</button>
+              <button type="button" class="btn-primary" id="btn-feed-log" style="padding:12px;">🪵 粗壯木頭 (${sim.logsFed}/2)</button>
+            </div>
+            <div class="feedback-box ${sim.feedback ? 'show ' + (sim.feedback.startsWith('✅') ? 'ok' : 'no') : ''}">${sim.feedback}</div>
+          `;
+          document.getElementById('btn-feed-twig').addEventListener('click', () => {
+            if (sim.twigsFed < 3) { sim.twigsFed++; sim.hunger = Math.min(100, sim.hunger + 34); spawnSimSparks(14); playSound('correct'); sim.feedback = sim.twigsFed < 3 ? '✅ 細樹枝滋滋燃燒！' : '✅ 火勢穩定了！快加 2 根粗壯大木頭！'; renderFireSimUI(); }
+          });
+          document.getElementById('btn-feed-log').addEventListener('click', () => {
+            if (sim.twigsFed < 3) { sim.mistakes++; playSound('wrong'); sim.feedback = '💡 火還太小，先放 3 把枯細樹枝燒穩再放粗木頭！'; renderFireSimUI(); }
+            else {
+              sim.logsFed++; sim.hunger = 100; spawnSimSparks(22); playSound('correct');
+              if (sim.logsFed >= 2) {
+                sim.step = 5; const st = sim.mistakes === 0 ? 3 : (sim.mistakes <= 2 ? 2 : 1);
+                awardStageStars('firesim', st); rpg.bandages += 1; rpg.sp = rpg.maxSp; gainExp(95);
+                addLog(`🔥 完成實境生火（${st}★）！獲得 +95 EXP、火種值全滿、繃帶 ×1！`); playSound('fanfare');
+              }
+              renderFireSimUI();
+            }
+          });
+        } else {
+          box.innerHTML = `<div class="result-box" style="background:#FFFDF8;"><div style="font-size:34px; color:var(--gold-500); letter-spacing:5px;">★★★</div><h3 style="margin:6px 0; color:var(--ember-600);">「嗨！火。我現在有個好朋友了！」</h3><p style="font-size:14px; color:var(--ink-secondary); margin:0 0 14px;">你親手點燃了好「火」伴！獲得 <strong>+95 EXP</strong>、<strong>火種全滿</strong>與<strong>繃帶 ×1</strong>！</p><div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"><button class="btn-secondary" type="button" id="btn-sim-again">🔄 再體驗一次</button><button class="btn-primary" type="button" id="btn-sim-map">🧊 回 3D 方塊世界</button></div></div>`;
+          document.getElementById('btn-sim-again').addEventListener('click', resetFireSim);
+          document.getElementById('btn-sim-map').addEventListener('click', () => showView('map'));
+        }
+      }
+
+      function updateAndDrawFireSim() {
+        if (!document.getElementById('view-firesim').classList.contains('active')) { requestAnimationFrame(updateAndDrawFireSim); return; }
+        sim.t += 0.05;
+        if (sim.step === 2) {
+          sim.gaugePos += sim.gaugeDir * 2.15;
+          if (sim.gaugePos >= 96) { sim.gaugePos = 96; sim.gaugeDir = -1; }
+          if (sim.gaugePos <= 4) { sim.gaugePos = 4; sim.gaugeDir = 1; }
+          const n = document.getElementById('sim-strike-needle'); if (n) n.style.left = sim.gaugePos + '%';
+        }
+        if (sim.step === 3) {
+          if (sim.blowing) { sim.windForce = Math.min(100, sim.windForce + 1.45); if (Math.random() < 0.45) sim.airLines.push({ x: 465, y: 180 + (Math.random() - 0.5) * 35, vx: -5 - sim.windForce * 0.06, vy: 1.5, life: 1 }); }
+          else sim.windForce = Math.max(0, sim.windForce - 1.25);
+          if (sim.windForce >= 82) {
+            sim.blowing = false; sim.windForce = 0; sim.ignition = Math.max(0, sim.ignition - 35); sim.mistakes++; playSound('wrong');
+            sim.feedback = '💨 <strong>太賣力了！火被你吹熄了！</strong>一按一放把風力控制在金色區喔！'; renderFireSimUI();
+          } else if (sim.windForce >= 32 && sim.windForce <= 76) {
+            sim.ignition = Math.min(100, sim.ignition + 0.56);
+            if (Math.random() < 0.22) spawnSimSparks(1);
+            if (sim.ignition >= 100) { sim.blowing = false; sim.step = 4; sim.feedback = ''; spawnSimSparks(32); playSound('fanfare'); showToast('🔥 轟！紅炭瞬間化為烈焰！'); renderFireSimUI(); }
+          }
+          const wn = document.getElementById('sim-wind-needle'), wt = document.getElementById('sim-wind-txt'), ib = document.getElementById('sim-ign-bar'), it = document.getElementById('sim-ign-txt');
+          if (wn) wn.style.left = Math.max(2, Math.min(98, sim.windForce)) + '%';
+          if (wt) wt.textContent = Math.round(sim.windForce) + '%';
+          if (ib) ib.style.width = sim.ignition + '%';
+          if (it) it.textContent = Math.round(sim.ignition) + '%';
+        }
+        if (sim.step === 4) {
+          sim.hunger = Math.max(12, sim.hunger - 0.14);
+          const hb = document.getElementById('sim-hunger-bar'), ht = document.getElementById('sim-hunger-txt');
+          if (hb) hb.style.width = sim.hunger + '%'; if (ht) ht.textContent = Math.round(sim.hunger) + '%';
+        }
+        if (sim.hatchetAnim > 0) sim.hatchetAnim = Math.max(0, sim.hatchetAnim - 0.1);
+        for (let i = sim.sparks.length - 1; i >= 0; i--) { const p = sim.sparks[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life -= p.decay; if (p.life <= 0) sim.sparks.splice(i, 1); }
+        for (let i = sim.airLines.length - 1; i >= 0; i--) { const a = sim.airLines[i]; a.x += a.vx; a.y += a.vy; a.life -= 0.04; if (a.life <= 0) sim.airLines.splice(i, 1); }
+        if ((sim.step === 3 && sim.ignition > 15) || sim.step >= 4) { if (Math.random() < 0.16) sim.smoke.push({ x: 295 + (Math.random() - 0.5) * 24, y: 260, vy: -1.1, r: 9, life: 0.7 }); }
+        for (let i = sim.smoke.length - 1; i >= 0; i--) { const sm = sim.smoke[i]; sm.y += sm.vy; sm.x += Math.sin(sim.t + i) * 0.5; sm.r += 0.22; sm.life -= 0.01; if (sm.life <= 0) sim.smoke.splice(i, 1); }
+
+        const fs = sim.step === 5 ? 1.25 : (sim.step === 4 ? (0.65 + sim.twigsFed * 0.12 + sim.logsFed * 0.18) : (sim.step === 3 ? sim.ignition / 160 : 0));
+        const bg = sctx.createRadialGradient(295, 270, 20, 295, 220, 340);
+        bg.addColorStop(0, fs > 0.1 ? `rgba(235, 115, 38, ${Math.min(0.62, fs * 0.5)})` : '#253532');
+        bg.addColorStop(0.55, '#1D2927'); bg.addColorStop(1, '#101817');
+        sctx.fillStyle = bg; sctx.fillRect(0, 0, SIM_W, SIM_H);
+
+        // Voxel-styled Cave Floor & Black Flint Rock Wall
+        sctx.fillStyle = '#4B4136'; sctx.fillRect(0, 290, SIM_W, 100);
+        sctx.fillStyle = '#3B332A'; sctx.fillRect(0, 332, SIM_W, 58);
+        // Stacked Minecraft Black Flint Blocks
+        sctx.fillStyle = '#3E474A'; sctx.fillRect(88, 165, 155, 145);
+        sctx.fillStyle = '#535E62'; sctx.fillRect(88, 165, 155, 22);
+        sctx.fillStyle = '#2A3134'; sctx.fillRect(220, 165, 23, 145);
+
+        sim.smoke.forEach(sm => { sctx.fillStyle = `rgba(225,222,214,${sm.life * 0.35})`; sctx.fillRect(sm.x - sm.r / 2, sm.y - sm.r / 2, sm.r, sm.r); });
+
+        if (sim.tinder === 'birch') {
+          sctx.fillStyle = '#EFE4CC'; sctx.fillRect(250, 282, 98, 28);
+          sctx.fillStyle = '#D4C2A0'; sctx.fillRect(256, 274, 84, 14);
+        } else if (sim.tinder === 'grass') {
+          sctx.fillStyle = '#9A884B'; sctx.fillRect(252, 286, 94, 22);
+        }
+
+        for (let tw = 0; tw < sim.twigsFed; tw++) { sctx.fillStyle = '#754C2E'; sctx.fillRect(245 + tw * 14, 278 - tw * 4, 84, 7); }
+        for (let lg = 0; lg < sim.logsFed; lg++) { sctx.fillStyle = '#5B371E'; sctx.fillRect(236, 286 - lg * 12, 122, 16); sctx.fillStyle = '#855330'; sctx.fillRect(236, 286 - lg * 12, 122, 5); }
+
+        if (fs > 0.2) {
+          const fl = Math.sin(sim.t * 5) * 6, h = 112 * fs, w = 58 * Math.min(1.15, fs);
+          sctx.fillStyle = '#E04D15'; sctx.fillRect(298 - w / 2, 288 - h, w, h);
+          sctx.fillStyle = '#F7A230'; sctx.fillRect(298 - w * 0.36 + fl * 0.4, 288 - h * 0.78, w * 0.72, h * 0.78);
+          sctx.fillStyle = '#FFF08A'; sctx.fillRect(298 - w * 0.2 - fl * 0.3, 288 - h * 0.5, w * 0.4, h * 0.5);
+        }
+
+        if (sim.step <= 2) {
+          sctx.save(); sctx.translate(335, 210); sctx.rotate(-0.4 - sim.hatchetAnim * 0.85);
+          sctx.fillStyle = '#9C6940'; sctx.fillRect(-8, -10, 16, 96);
+          sctx.fillStyle = '#DCE6E8'; sctx.fillRect(-46, -20, 60, 38);
+          sctx.fillStyle = '#F7FCFD'; sctx.fillRect(-46, -20, 14, 38);
+          sctx.restore();
+        }
+        sim.airLines.forEach(a => { sctx.strokeStyle = `rgba(182,232,250,${a.life * 0.85})`; sctx.lineWidth = 3; sctx.beginPath(); sctx.moveTo(a.x, a.y); sctx.lineTo(a.x + 26, a.y - 6); sctx.stroke(); });
+        sim.sparks.forEach(p => { sctx.fillStyle = p.col; sctx.globalAlpha = Math.max(0, p.life); sctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); });
+        sctx.globalAlpha = 1;
+        requestAnimationFrame(updateAndDrawFireSim);
+      }
+
+      /* ================================================================
+         7. HANDWRITING STUDIO (19生字米字格＋智慧評分)
+      ================================================================ */
+      const hwGuide = document.getElementById('hw-guide-canvas'), hwDraw = document.getElementById('hw-draw-canvas');
+      const gCtx = hwGuide.getContext('2d'), dCtx = hwDraw.getContext('2d');
+      const HW_SIZE = 310;
+      let hwIndex = 0, hwMode = 'trace', hwStrokes = [], hwDrawing = false, currentStroke = [];
+
+      function buildHwPicker() {
+        const box = document.getElementById('hw-char-picker');
+        box.innerHTML = CHARS.map((c, idx) => `<button type="button" class="hw-pick-btn ${idx === hwIndex ? 'active' : ''} ${rpg.hwDone[c.char] ? 'done' : ''}" data-hw-idx="${idx}" style="${c.poly ? 'border-color:#DFB95E;' : ''}"><span class="hw-pick-char">${c.char}</span><span class="hw-pick-zy">${c.zhuyin.split(' ')[0]}</span></button>`).join('');
+        box.querySelectorAll('[data-hw-idx]').forEach(btn => btn.addEventListener('click', () => { hwIndex = Number(btn.dataset.hwIdx); playSound('flip'); selectHwChar(); }));
+        document.getElementById('hw-done-count').textContent = String(Object.keys(rpg.hwDone).length);
+      }
+      function drawHwGuide() {
+        const info = CHARS[hwIndex];
+        gCtx.clearRect(0, 0, HW_SIZE, HW_SIZE); gCtx.fillStyle = '#FFFDF9'; gCtx.fillRect(0, 0, HW_SIZE, HW_SIZE);
+        gCtx.strokeStyle = '#DFC9A6'; gCtx.lineWidth = 1.5; gCtx.setLineDash([6, 5]);
+        gCtx.beginPath(); gCtx.moveTo(0, HW_SIZE / 2); gCtx.lineTo(HW_SIZE, HW_SIZE / 2); gCtx.moveTo(HW_SIZE / 2, 0); gCtx.lineTo(HW_SIZE / 2, HW_SIZE); gCtx.moveTo(0, 0); gCtx.lineTo(HW_SIZE, HW_SIZE); gCtx.moveTo(HW_SIZE, 0); gCtx.lineTo(0, HW_SIZE); gCtx.stroke(); gCtx.setLineDash([]);
+        gCtx.strokeStyle = '#EAD8BD'; gCtx.strokeRect(20, 20, HW_SIZE - 40, HW_SIZE - 40);
+        if (hwMode === 'trace') { gCtx.fillStyle = 'rgba(218, 92, 40, 0.22)'; gCtx.font = '215px "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif TC", serif'; gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle'; gCtx.fillText(info.char, HW_SIZE / 2, HW_SIZE / 2 + 8); }
+        else if (hwMode === 'copy') { gCtx.fillStyle = 'rgba(30, 77, 59, 0.28)'; gCtx.font = '46px "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif TC", serif'; gCtx.textAlign = 'left'; gCtx.textBaseline = 'top'; gCtx.fillText(info.char, 14, 12); }
+      }
+      function redrawUserStrokes() {
+        dCtx.clearRect(0, 0, HW_SIZE, HW_SIZE); dCtx.lineCap = 'round'; dCtx.lineJoin = 'round'; dCtx.strokeStyle = '#1A2620'; dCtx.lineWidth = 13;
+        for (const s of hwStrokes) {
+          if (!s.length) continue; dCtx.beginPath();
+          if (s.length === 1) { dCtx.arc(s[0].x, s[0].y, 6.5, 0, Math.PI * 2); dCtx.fillStyle = '#1A2620'; dCtx.fill(); }
+          else { dCtx.moveTo(s[0].x, s[0].y); for (let i = 1; i < s.length; i++) dCtx.quadraticCurveTo(s[i - 1].x, s[i - 1].y, (s[i - 1].x + s[i].x) / 2, (s[i - 1].y + s[i].y) / 2); dCtx.lineTo(s[s.length - 1].x, s[s.length - 1].y); dCtx.stroke(); }
+        }
+      }
+      function selectHwChar() {
+        const info = CHARS[hwIndex]; hwStrokes = []; currentStroke = [];
+        document.getElementById('hw-cur-char-title').textContent = hwMode === 'memory' ? '？' : info.char;
+        document.getElementById('hw-cur-zhuyin').textContent = info.zhuyin;
+        document.getElementById('hw-cur-radical').textContent = info.radical + (info.poly ? '・多音字' : '');
+        document.getElementById('hw-cur-words').textContent = '課文詞語：' + info.words;
+        document.getElementById('hw-cur-note').textContent = info.note;
+        const p = document.getElementById('hw-score-pill'); p.className = 'hw-score-pill'; p.textContent = '';
+        buildHwPicker(); drawHwGuide(); redrawUserStrokes();
+      }
+      function gradeHandwriting() {
+        const info = CHARS[hwIndex], pill = document.getElementById('hw-score-pill');
+        if (!hwStrokes.length) { pill.className = 'hw-score-pill show try'; pill.textContent = '✏️ 請先在米字格寫出這個生字再送出評分！'; return; }
+        const mk = () => { const c = document.createElement('canvas'); c.width = HW_SIZE; c.height = HW_SIZE; return c; };
+        const refC = mk(), rCtx = refC.getContext('2d'); rCtx.font = '215px "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif TC", serif'; rCtx.textAlign = 'center'; rCtx.textBaseline = 'middle'; rCtx.lineJoin = 'round'; rCtx.lineWidth = 28; rCtx.strokeStyle = '#000'; rCtx.fillStyle = '#000'; rCtx.strokeText(info.char, HW_SIZE / 2, HW_SIZE / 2 + 8); rCtx.fillText(info.char, HW_SIZE / 2, HW_SIZE / 2 + 8);
+        const coreC = mk(), cCtx = coreC.getContext('2d'); cCtx.font = '215px "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif TC", serif'; cCtx.textAlign = 'center'; cCtx.textBaseline = 'middle'; cCtx.fillStyle = '#000'; cCtx.fillText(info.char, HW_SIZE / 2, HW_SIZE / 2 + 8);
+        const uDil = mk(), uCtx = uDil.getContext('2d'); uCtx.lineCap = 'round'; uCtx.lineJoin = 'round'; uCtx.strokeStyle = '#000'; uCtx.lineWidth = 30;
+        for (const s of hwStrokes) { if (s.length < 2) continue; uCtx.beginPath(); uCtx.moveTo(s[0].x, s[0].y); for (let i = 1; i < s.length; i++) uCtx.lineTo(s[i].x, s[i].y); uCtx.stroke(); }
+        const uI = dCtx.getImageData(0, 0, HW_SIZE, HW_SIZE).data, udI = uCtx.getImageData(0, 0, HW_SIZE, HW_SIZE).data, rI = rCtx.getImageData(0, 0, HW_SIZE, HW_SIZE).data, cI = cCtx.getImageData(0, 0, HW_SIZE, HW_SIZE).data;
+        let uP = 0, uIn = 0, cP = 0, cC = 0;
+        for (let i = 3; i < uI.length; i += 4) { if (uI[i] > 40) { uP++; if (rI[i] > 40) uIn++; } if (cI[i] > 40) { cP++; if (udI[i] > 40) cC++; } }
+        if (uP < cP * 0.22) { playSound('wrong'); pill.className = 'hw-score-pill show try'; pill.textContent = '💡 筆畫還不夠完整喔！把每一筆都寫完再送出。'; return; }
+        if (uP > cP * 3.6) { playSound('wrong'); pill.className = 'hw-score-pill show try'; pill.textContent = '💡 墨水太滿囉！清空重寫並對齊米字格。'; return; }
+        const score = Math.min(100, Math.round(((uIn / Math.max(1, uP)) * 0.45 + (cC / Math.max(1, cP)) * 0.55) * 114));
+        if (hwMode === 'memory') { document.getElementById('hw-cur-char-title').textContent = info.char; gCtx.fillStyle = 'rgba(25, 104, 65, 0.24)'; gCtx.font = '215px "Kaiti TC", "DFKai-SB", "BiauKai", "Noto Serif TC", serif'; gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle'; gCtx.fillText(info.char, HW_SIZE / 2, HW_SIZE / 2 + 8); }
+        if (score >= 70) {
+          const first = !rpg.hwDone[info.char]; rpg.hwDone[info.char] = Math.max(rpg.hwDone[info.char] || 0, score);
+          const expG = first ? 25 : 10; if (first) rpg.berries += 1;
+          playSound('correct'); gainExp(expG);
+          addLog(`✍️ 沙地練寫「${info.char}」得 ${score} 分！+${expG} EXP`);
+          pill.className = 'hw-score-pill show good';
+          pill.innerHTML = `🎉 <strong>${score} 分（${score >= 90 ? '甲上・字體超工整' : score >= 80 ? '優等・筆勢穩健' : '通關'}）</strong> 獲得 <strong>+${expG} EXP</strong>${first ? ' ＋ <strong>🫐 覆盆子 ×1</strong>' : ''}！`;
+          buildHwPicker(); updateHudUI(); renderQuestList();
+        } else { playSound('wrong'); pill.className = 'hw-score-pill show try'; pill.innerHTML = `💪 本次 <strong>${score} 分</strong>，再對齊米字格寫一次突破 70 分拿 EXP！`; }
+      }
+      hwDraw.addEventListener('pointerdown', e => { e.preventDefault(); hwDraw.setPointerCapture(e.pointerId); hwDrawing = true; const r = hwDraw.getBoundingClientRect(); currentStroke = [{ x: ((e.clientX - r.left) / r.width) * HW_SIZE, y: ((e.clientY - r.top) / r.height) * HW_SIZE }]; hwStrokes.push(currentStroke); redrawUserStrokes(); });
+      hwDraw.addEventListener('pointermove', e => { if (!hwDrawing) return; e.preventDefault(); const r = hwDraw.getBoundingClientRect(); currentStroke.push({ x: ((e.clientX - r.left) / r.width) * HW_SIZE, y: ((e.clientY - r.top) / r.height) * HW_SIZE }); redrawUserStrokes(); });
+      hwDraw.addEventListener('pointerup', () => { hwDrawing = false; }); hwDraw.addEventListener('pointercancel', () => { hwDrawing = false; });
+
+      /* ================================================================
+         8. TURN-BASED MONSTER BATTLE & STAGES 1..5
+      ================================================================ */
+      const MONSTER_SVGS = {
+        porcupine: `<svg width="94" height="94" viewBox="0 0 90 90"><rect x="18" y="34" width="54" height="36" fill="#6D5040" stroke="#2B1E18" stroke-width="3"/><rect x="12" y="24" width="66" height="14" fill="#2A211E"/><rect x="30" y="12" width="30" height="12" fill="#F3BC42" stroke="#9B6B0D" stroke-width="2"/><rect x="24" y="44" width="8" height="8" fill="#1A2620"/><rect x="52" y="44" width="8" height="8" fill="#1A2620"/></svg>`,
+        spirit: `<svg width="94" height="94" viewBox="0 0 90 90"><rect x="24" y="24" width="42" height="42" fill="#E85A1E" stroke="#8C2808" stroke-width="3"/><rect x="32" y="32" width="26" height="26" fill="#FFE066"/><rect x="34" y="38" width="7" height="7" fill="#1A2620"/><rect x="49" y="38" width="7" height="7" fill="#1A2620"/><rect x="8" y="30" width="9" height="32" fill="#F4A236"/><rect x="73" y="30" width="9" height="32" fill="#F4A236"/></svg>`,
+        golem: `<svg width="94" height="94" viewBox="0 0 90 90"><rect x="22" y="20" width="46" height="48" fill="#8B5B36" stroke="#3F2614" stroke-width="3"/><rect x="10" y="28" width="12" height="34" fill="#6E4527"/><rect x="68" y="28" width="12" height="34" fill="#6E4527"/><rect x="32" y="34" width="9" height="9" fill="#FFE066"/><rect x="49" y="34" width="9" height="9" fill="#FFE066"/><rect x="56" y="12" width="16" height="12" fill="#4FA460"/></svg>`,
+        bear: `<svg width="94" height="94" viewBox="0 0 90 90"><rect x="16" y="14" width="14" height="14" fill="#465E72"/><rect x="60" y="14" width="14" height="14" fill="#465E72"/><rect x="18" y="22" width="54" height="52" fill="#63829C" stroke="#2D4050" stroke-width="3"/><rect x="30" y="48" width="30" height="20" fill="#BDD2DF"/><rect x="28" y="36" width="8" height="8" fill="#101A21"/><rect x="54" y="36" width="8" height="8" fill="#101A21"/><rect x="40" y="52" width="10" height="7" fill="#1C2A34"/></svg>`,
+        dummy: `<svg width="94" height="94" viewBox="0 0 90 90"><rect x="40" y="54" width="10" height="26" fill="#7B5030"/><rect x="18" y="34" width="54" height="10" fill="#9A6840"/><rect x="28" y="18" width="34" height="40" fill="#C48F5E" stroke="#6E4728" stroke-width="3"/><rect x="37" y="30" width="16" height="16" fill="#FFFDF8" stroke="#D95A22" stroke-width="3"/></svg>`
+      };
+      const BRIAN_BATTLE_SVG = `<svg width="94" height="94" viewBox="0 0 90 90"><rect x="24" y="52" width="42" height="30" fill="#27634C" stroke="#163A2C" stroke-width="3"/><rect x="25" y="14" width="40" height="38" fill="#F4C9A1" stroke="#4F311D" stroke-width="3"/><rect x="25" y="14" width="40" height="12" fill="#5D3A24"/><rect x="34" y="30" width="6" height="6" fill="#1A2620"/><rect x="50" y="30" width="6" height="6" fill="#1A2620"/><rect x="68" y="34" width="8" height="36" fill="#8B5832"/><rect x="62" y="24" width="22" height="16" fill="#DCE6E8" stroke="#4D5C61" stroke-width="2"/></svg>`;
+
+      function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+      function spawnFloatText(el, txt, col) { const d = document.createElement('div'); d.className = 'float-dmg'; d.textContent = txt; if (col) d.style.color = col; el.appendChild(d); setTimeout(() => d.remove(), 900); }
+
+      function renderMonsterBattle({ container, monsterName, monsterKey, monsterHpMax, monsterAtk, questions, stageKey, expReward, questionCount, onVictoryExtra }) {
+        const pool = shuffle(questions).slice(0, questionCount || Math.min(8, questions.length));
+        let idx = 0, mHp = monsterHpMax, correctCount = 0, combo = 0, doubleNext = false, locked = false;
+
+        function drawBattle() {
+          const q = pool[idx], keys = ['A', 'B', 'C', 'D'];
+          container.innerHTML = `
+            <div class="battle-arena">
+              <div class="combatant" id="b-hero-col"><div class="combatant-sprite" id="b-hero-sprite">${BRIAN_BATTLE_SVG}</div><div class="pedestal"></div><div class="combat-hp-wrap"><div class="combat-name"><span>布萊恩 LV.${rpg.lv}</span><span id="b-hero-hp-txt">${rpg.hp}/${rpg.maxHp}</span></div><div class="bar-track" style="background:rgba(0,0,0,0.35);"><div class="bar-fill hp" id="b-hero-hp-bar" style="width:${(rpg.hp / rpg.maxHp) * 100}%"></div></div></div></div>
+              <div class="combat-vs">VS<div style="font-size:12px; color:#F8E7B9; font-family:var(--font-sans); margin-top:4px;">第 ${idx + 1}/${pool.length} 回合</div>${combo >= 2 ? `<div style="font-size:12px; color:#FFD166; font-family:var(--font-sans);">🔥 ${combo} 連擊！</div>` : ''}</div>
+              <div class="combatant" id="b-mon-col"><div class="combatant-sprite" id="b-mon-sprite">${MONSTER_SVGS[monsterKey]}</div><div class="pedestal"></div><div class="combat-hp-wrap"><div class="combat-name"><span>${monsterName}</span><span id="b-mon-hp-txt">${mHp}/${monsterHpMax}</span></div><div class="bar-track" style="background:rgba(0,0,0,0.35);"><div class="bar-fill sp" id="b-mon-hp-bar" style="width:${(mHp / monsterHpMax) * 100}%"></div></div></div></div>
+            </div>
+            <div class="battle-skills">
+              <button type="button" class="skill-btn ${doubleNext ? 'armed' : ''}" id="sk-flame" ${doubleNext || rpg.sp < 20 ? 'disabled' : ''}>🔥 烈焰斬（20火種・傷害×2）</button>
+              <button type="button" class="skill-btn" id="sk-hint" ${rpg.sp < 15 ? 'disabled' : ''}>💡 靈光提示（15火種・刪2錯）</button>
+              <button type="button" class="skill-btn" id="sk-berry" ${rpg.berries <= 0 || rpg.hp >= rpg.maxHp ? 'disabled' : ''}>🫐 吃覆盆子（餘 ${rpg.berries}・+35 HP）</button>
+            </div>
+            ${q.type ? `<span class="q-type-pill">${q.type}</span>` : ''}
+            ${q.char ? `<div><span class="q-char-showcase">${q.char}</span></div>` : ''}
+            <h3 class="q-prompt">${q.prompt}</h3>
+            <div class="options-grid" id="b-opts">${q.options.map((o, i) => `<button class="opt-btn" type="button" data-opt="${i}"><span class="opt-key">${keys[i]}</span><span>${o}</span></button>`).join('')}</div>
+            <div id="b-fb" class="feedback-box"></div>
+            <div class="quiz-footer"><button id="b-next" class="btn-primary" type="button" style="display:none;">下一回合 →</button></div>
+          `;
+          document.getElementById('sk-flame').addEventListener('click', () => { if (locked || doubleNext || rpg.sp < 20) return; rpg.sp -= 20; doubleNext = true; playSound('flip'); writeSave(); updateHudUI(); const b = document.getElementById('sk-flame'); b.classList.add('armed'); b.disabled = true; showToast('🔥 烈焰斬蓄力完成！'); });
+          document.getElementById('sk-hint').addEventListener('click', () => { if (locked || rpg.sp < 15) return; rpg.sp -= 15; playSound('flip'); writeSave(); updateHudUI(); document.getElementById('sk-hint').disabled = true; shuffle([0, 1, 2, 3].filter(i => i !== q.answer)).slice(0, 2).forEach(wi => { const ob = container.querySelector(`[data-opt="${wi}"]`); if (ob) ob.classList.add('eliminated'); }); });
+          document.getElementById('sk-berry').addEventListener('click', () => { if (rpg.berries <= 0 || rpg.hp >= rpg.maxHp) return; rpg.berries -= 1; healHero(35, '戰鬥中吃下覆盆子'); spawnFloatText(document.getElementById('b-hero-col'), '+35 HP', '#7BF1A8'); document.getElementById('b-hero-hp-txt').textContent = `${rpg.hp}/${rpg.maxHp}`; document.getElementById('b-hero-hp-bar').style.width = `${(rpg.hp / rpg.maxHp) * 100}%`; const b = document.getElementById('sk-berry'); b.textContent = `🫐 吃覆盆子（餘 ${rpg.berries}・+35 HP）`; if (rpg.berries <= 0 || rpg.hp >= rpg.maxHp) b.disabled = true; });
+          container.querySelectorAll('#b-opts .opt-btn').forEach(btn => btn.addEventListener('click', () => {
+            if (locked) return; locked = true;
+            const chosen = Number(btn.dataset.opt), isOk = chosen === q.answer, fb = document.getElementById('b-fb');
+            const hs = document.getElementById('b-hero-sprite'), ms = document.getElementById('b-mon-sprite');
+            container.querySelectorAll('#b-opts .opt-btn').forEach(b => { b.disabled = true; const oi = Number(b.dataset.opt); if (oi === q.answer) b.classList.add('correct'); else if (oi === chosen && !isOk) b.classList.add('wrong'); });
+            if (isOk) {
+              correctCount++; combo++; let dmg = heroAtk() + (combo >= 2 ? 6 : 0); const crit = doubleNext; if (doubleNext) { dmg *= 2; doubleNext = false; }
+              mHp = Math.max(0, mHp - dmg); rpg.sp = Math.min(rpg.maxSp, rpg.sp + 10); playSound('correct');
+              hs.classList.add('attack-right'); ms.classList.add('hit-shake');
+              spawnFloatText(document.getElementById('b-mon-col'), crit ? `-${dmg} 烈焰暴擊！` : `-${dmg}`, '#FFD166');
+              setTimeout(() => { hs.classList.remove('attack-right'); ms.classList.remove('hit-shake'); }, 350);
+              fb.className = 'feedback-box show ok'; fb.innerHTML = `<strong>⚔️ 命中！造成 ${dmg} 點傷害（+10 火種）！</strong>${q.explain}`;
+            } else {
+              combo = 0; doubleNext = false; rpg.hp = Math.max(0, rpg.hp - monsterAtk); playSound('hit');
+              ms.classList.add('attack-left'); hs.classList.add('hit-shake');
+              spawnFloatText(document.getElementById('b-hero-col'), `-${monsterAtk} HP`, '#FF857A');
+              setTimeout(() => { ms.classList.remove('attack-left'); hs.classList.remove('hit-shake'); }, 350);
+              fb.className = 'feedback-box show no'; fb.innerHTML = `<strong>💥 遭 ${monsterName} 反擊，損失 ${monsterAtk} HP！</strong>正確答案：「<strong>${q.options[q.answer]}</strong>」。${q.explain}`;
+            }
+            document.getElementById('b-hero-hp-txt').textContent = `${rpg.hp}/${rpg.maxHp}`; document.getElementById('b-hero-hp-bar').style.width = `${(rpg.hp / rpg.maxHp) * 100}%`;
+            document.getElementById('b-mon-hp-txt').textContent = `${mHp}/${monsterHpMax}`; document.getElementById('b-mon-hp-bar').style.width = `${(mHp / monsterHpMax) * 100}%`;
+            writeSave(); updateHudUI();
+            const nb = document.getElementById('b-next'); nb.style.display = 'inline-flex';
+            nb.textContent = rpg.hp <= 0 ? '🏕️ 體力不支・回營火療傷' : (mHp <= 0 || idx + 1 >= pool.length ? '🏆 結算戰鬥成果' : '下一回合 →');
+          }));
+          document.getElementById('b-next').addEventListener('click', () => {
+            if (rpg.hp <= 0) { rpg.hp = Math.round(rpg.maxHp * 0.65); writeSave(); updateHudUI(); showToast('🏕️ 已退回洞穴療傷！'); showView('map'); return; }
+            if (mHp <= 0 || idx + 1 >= pool.length) finishBattle(); else { idx++; locked = false; drawBattle(); }
+          });
+        }
+
+        function finishBattle() {
+          const defeated = mHp <= 0 || correctCount >= Math.ceil(pool.length * 0.55);
+          const ratio = correctCount / Math.max(1, idx + 1);
+          const stars = defeated ? (ratio >= 0.85 ? 3 : (ratio >= 0.65 ? 2 : 1)) : 0;
+          if (defeated) {
+            playSound('fanfare'); if (stageKey) awardStageStars(stageKey, stars);
+            rpg.berries += 1; if (stageKey === 'stage1' || stageKey === 'stage3') rpg.bandages += 1;
+            gainExp(expReward || 65); addLog(`🏆 擊敗了方塊 ${monsterName}！獲得 +${expReward || 65} EXP！`);
+            if (onVictoryExtra) onVictoryExtra();
+          }
+          container.innerHTML = `<div class="result-box"><div style="font-size:34px; color:var(--gold-500); letter-spacing:5px; margin-bottom:6px;">${[1, 2, 3].map(n => n <= stars ? '★' : '<span style="color:#DDD;">★</span>').join('')}</div><h3 style="margin:0 0 8px;">${defeated ? `🎉 成功擊退 ${monsterName}！` : `💪 差一點點就擊倒 ${monsterName}！`}</h3><p style="margin:0 0 16px; color:var(--ink-secondary); font-size:14px;">答對 <strong>${correctCount}</strong> / ${idx + 1} 題${defeated ? `，獲得 <strong>+${expReward || 65} EXP</strong> 與覆盆子 ×1！` : '，先練功療傷再戰！'}</p><div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;"><button class="btn-primary" type="button" id="b-rematch">⚔️ 再戰一次</button><button class="btn-pine" type="button" id="b-back-map">🧊 回 3D 方塊世界</button></div></div>`;
+          document.getElementById('b-rematch').addEventListener('click', () => renderMonsterBattle({ container, monsterName, monsterKey, monsterHpMax, monsterAtk, questions, stageKey, expReward, questionCount, onVictoryExtra }));
+          document.getElementById('b-back-map').addEventListener('click', () => showView('map'));
+        }
+        drawBattle();
+      }
+
+      function openStageView(title) { document.getElementById('stage-view-title').textContent = title; showView('stage'); return document.getElementById('stage-shell'); }
+      function wireLocalTabs(shell, cb) {
+        shell.querySelectorAll('[data-st]').forEach(btn => btn.addEventListener('click', () => {
+          const t = btn.dataset.st; if (cb && t === 'gohw') { cb(t); return; }
+          playSound('flip'); shell.querySelectorAll('[data-st]').forEach(b => b.classList.toggle('active', b === btn));
+          shell.querySelectorAll('[id^="st-p-"]').forEach(p => { p.style.display = p.id === 'st-p-' + t ? 'block' : 'none'; });
+        }));
+      }
+
+      function openBerryForageStage() {
+        const shell = openStageView('🫐 湖畔漿果叢・採集療傷覆盆子');
+        const q = shuffle(STAGE1_QUESTIONS.concat(IDIOM_QUESTIONS))[0];
+        shell.innerHTML = `<span class="q-type-pill">療傷採集小任務</span><h3 class="q-prompt">答對這題採集 2 顆覆盆子（回血 +35 HP）！</h3><p style="font-size:17px; font-weight:700; margin:0 0 12px;">${q.prompt}</p><div class="options-grid">${q.options.map((o, i) => `<button type="button" class="opt-btn" data-bo="${i}"><span class="opt-key">${'ABCD'[i]}</span><span>${o}</span></button>`).join('')}</div><div id="berry-fb" class="feedback-box"></div><div class="quiz-footer"><button id="berry-back" class="btn-pine" type="button" style="display:none;">🧊 回 3D 方塊世界</button></div>`;
+        let done = false;
+        shell.querySelectorAll('[data-bo]').forEach(btn => btn.addEventListener('click', () => {
+          if (done) return; done = true; const ok = Number(btn.dataset.bo) === q.answer;
+          shell.querySelectorAll('[data-bo]').forEach(b => { b.disabled = true; if (Number(b.dataset.bo) === q.answer) b.classList.add('correct'); else if (b === btn && !ok) b.classList.add('wrong'); });
+          const fb = document.getElementById('berry-fb');
+          if (ok) { rpg.berries += 2; playSound('correct'); gainExp(15); addLog('🫐 採集到 2 顆覆盆子（+15 EXP）！'); fb.className = 'feedback-box show ok'; fb.innerHTML = `<strong>✅ 獲得 🫐 覆盆子 ×2 與 +15 EXP！</strong>${q.explain}`; }
+          else { rpg.berries += 1; playSound('wrong'); writeSave(); updateHudUI(); fb.className = 'feedback-box show no'; fb.innerHTML = `<strong>💡 還是撿到 1 顆覆盆子！</strong>正解：「${q.options[q.answer]}」。${q.explain}`; }
+          document.getElementById('berry-back').style.display = 'inline-flex';
+        }));
+        document.getElementById('berry-back').addEventListener('click', () => showView('map'));
+      }
+      function openTrainingDummyStage() { const shell = openStageView('🎯 練功木人樁・自由刷怪升等'); renderMonsterBattle({ container: shell, monsterName: '方塊木人樁', monsterKey: 'dummy', monsterHpMax: 75, monsterAtk: 8, questions: STAGE1_QUESTIONS.concat(IDIOM_QUESTIONS).concat(RHETORIC_QUESTIONS), stageKey: null, expReward: 55, questionCount: 5 }); }
+      function openStage1() {
+        const shell = openStageView('① 暗夜豪豬王・生字與注音頭目戰');
+        shell.innerHTML = `<div class="sub-tabs"><button class="sub-tab active" type="button" data-st="battle">⚔️ 對決暗夜豪豬王</button><button class="sub-tab" type="button" data-st="deck">📇 19生字圖鑑</button><button class="sub-tab" type="button" data-st="gohw">✍️ 沙地手寫</button></div><div id="st-p-battle"></div><div id="st-p-deck" style="display:none;"></div>`;
+        renderMonsterBattle({ container: document.getElementById('st-p-battle'), monsterName: '暗夜豪豬王', monsterKey: 'porcupine', monsterHpMax: 105, monsterAtk: 16, questions: STAGE1_QUESTIONS, stageKey: 'stage1', expReward: 75, questionCount: 8 });
+        document.getElementById('st-p-deck').innerHTML = `<div class="char-grid">${CHARS.map(c => `<button type="button" class="char-card ${c.poly ? 'polyphonic' : ''}" data-spk="${c.char}，${c.words.split('、')[0].replace(/\(.*?\)/g, '')}"><div style="font-family:var(--font-serif); font-size:34px; font-weight:900;">${c.char}</div><div style="font-size:13px; font-weight:800; color:var(--ember-600);">${c.zhuyin}</div><div style="font-size:12px; color:var(--ink-secondary);">${c.radical}${c.poly ? '・多音' : ''}</div><div style="font-size:11px; margin-top:4px; background:#FFFDF8; padding:3px; border-radius:6px;">${c.words}</div></button>`).join('')}</div>`;
+        shell.querySelectorAll('[data-spk]').forEach(b => b.addEventListener('click', () => { playSound('flip'); speakZh(b.dataset.spk); }));
+        wireLocalTabs(shell, t => { if (t === 'gohw') showView('handwriting'); });
+      }
+      function openStage2() {
+        const shell = openStageView('② 白樺樹林・詞語記憶翻牌 & 語詞填空');
+        shell.innerHTML = `<div class="sub-tabs"><button class="sub-tab active" type="button" data-st="mem">🃏 樺樹皮翻牌配對</button><button class="sub-tab" type="button" data-st="cloze">✏️ 語詞填空頭目戰</button></div><div id="st-p-mem"></div><div id="st-p-cloze" style="display:none;"></div>`;
+        buildMemoryPanel(document.getElementById('st-p-mem'), 6);
+        renderMonsterBattle({ container: document.getElementById('st-p-cloze'), monsterName: '樹影迷霧精', monsterKey: 'spirit', monsterHpMax: 95, monsterAtk: 14, questions: CLOZE_QUESTIONS, stageKey: 'stage2', expReward: 70, questionCount: 8 });
+        wireLocalTabs(shell);
+      }
+      function buildMemoryPanel(container, pairCount) {
+        let flipped = [], lock = false, matched = 0, moves = 0;
+        const deck = shuffle(shuffle(VOCAB_PAIRS).slice(0, pairCount).flatMap((it, i) => [{ pairId: i, kind: 'term', text: it.term }, { pairId: i, kind: 'def', text: it.def }]));
+        container.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;"><div style="font-size:13px; font-weight:800;">已配對 <span id="m-ok">0</span> / ${pairCount} 組 ・ 翻牌 <span id="m-mv">0</span> 次</div><div style="display:flex; gap:8px;"><button type="button" class="btn-secondary" id="m-6">6組</button><button type="button" class="btn-secondary" id="m-8">8組</button><button type="button" class="btn-pine" id="m-re">🔄 換新詞</button></div></div><div class="memory-grid">${deck.map((c, i) => `<div class="mem-card" data-pair="${c.pairId}" data-kind="${c.kind}" tabindex="0" role="button"><div class="mem-inner"><div class="mem-face mem-front"><span style="font-size:18px;">🌿</span><span style="font-size:11px; opacity:.85;">樺樹皮 #${i + 1}</span></div><div class="mem-face mem-back ${c.kind}">${c.text}</div></div></div>`).join('')}</div><div id="m-win" style="margin-top:12px;"></div>`;
+        document.getElementById('m-6').addEventListener('click', () => buildMemoryPanel(container, 6));
+        document.getElementById('m-8').addEventListener('click', () => buildMemoryPanel(container, 8));
+        document.getElementById('m-re').addEventListener('click', () => buildMemoryPanel(container, pairCount));
+        container.querySelectorAll('.mem-card').forEach(card => card.addEventListener('click', () => {
+          if (lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+          playSound('flip'); card.classList.add('flipped'); flipped.push(card);
+          if (flipped.length === 2) {
+            moves++; document.getElementById('m-mv').textContent = String(moves); const [a, b] = flipped;
+            if (a.dataset.pair === b.dataset.pair && a.dataset.kind !== b.dataset.kind) {
+              playSound('correct'); a.classList.add('matched'); b.classList.add('matched'); flipped = []; matched++;
+              document.getElementById('m-ok').textContent = String(matched);
+              if (matched === pairCount) {
+                const st = moves <= pairCount * 2 ? 3 : (moves <= pairCount * 3 ? 2 : 1);
+                awardStageStars('stage2', st); gainExp(65); rpg.berries += 1; addLog('🌿 採集滿樺樹皮卷鬚！+65 EXP！'); playSound('fanfare');
+                document.getElementById('m-win').innerHTML = `<div class="result-box"><h3>🎉 樺樹皮採集成功！（${st}★）</h3><button class="btn-pine" type="button" id="m-go-map">🧊 回 3D 方塊世界</button></div>`;
+                document.getElementById('m-go-map').addEventListener('click', () => showView('map'));
+              }
+            } else { lock = true; setTimeout(() => { a.classList.remove('flipped'); b.classList.remove('flipped'); flipped = []; lock = false; }, 800); }
+          }
+        }));
+      }
+      function openStage3() {
+        const shell = openStageView('③ 成語火精靈・14則成語圖鑑與頭目戰');
+        shell.innerHTML = `<div class="sub-tabs"><button class="sub-tab active" type="button" data-st="battle">🔥 挑戰成語火精靈</button><button class="sub-tab" type="button" data-st="atlas">📚 14則成語圖鑑</button></div><div id="st-p-battle"></div><div id="st-p-atlas" style="display:none;"></div>`;
+        renderMonsterBattle({ container: document.getElementById('st-p-battle'), monsterName: '成語火精靈', monsterKey: 'spirit', monsterHpMax: 115, monsterAtk: 17, questions: IDIOM_QUESTIONS, stageKey: 'stage3', expReward: 80, questionCount: 8 });
+        document.getElementById('st-p-atlas').innerHTML = `<div class="idiom-grid">${IDIOMS.map(it => `<article class="info-card"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px;"><strong style="font-family:var(--font-serif); font-size:19px;">${it.name}</strong><span style="font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:${it.ext ? 'var(--bg-pine-soft)' : 'var(--bg-ember-soft)'}; color:${it.ext ? 'var(--pine-700)' : 'var(--ember-600)'};">${it.source}</span></div><div style="font-size:12px; color:var(--ink-muted); margin:2px 0 6px;">${it.zhuyin}</div><div style="font-size:13px; margin-bottom:6px;"><strong>釋義：</strong>${it.meaning}</div><div style="font-size:12px; color:var(--ink-secondary); background:#FFFDF8; padding:6px 8px; border-radius:8px; border-left:3px solid var(--gold-500);"><strong>例句：</strong>${it.example}</div></article>`).join('')}</div>`;
+        wireLocalTabs(shell);
+      }
+      function openStage4() {
+        const shell = openStageView('④ 枯枝木偶獸・句型積木重組 & 修辭頭目戰');
+        shell.innerHTML = `<div class="sub-tabs"><button class="sub-tab active" type="button" data-st="rhet">⚔️ 修辭對決木偶獸</button><button class="sub-tab" type="button" data-st="build">🧱 課文句型積木重組</button></div><div id="st-p-rhet"></div><div id="st-p-build" style="display:none;"></div>`;
+        renderMonsterBattle({ container: document.getElementById('st-p-rhet'), monsterName: '枯枝木偶獸', monsterKey: 'golem', monsterHpMax: 110, monsterAtk: 17, questions: RHETORIC_QUESTIONS, stageKey: 'stage4', expReward: 80, questionCount: 6 });
+        buildSentencePuzzlePanel(document.getElementById('st-p-build'));
+        wireLocalTabs(shell);
+      }
+      function buildSentencePuzzlePanel(container) {
+        let idx = 0, score = 0;
+        function renderP() {
+          const p = SENTENCE_PUZZLES[idx], bank = shuffle(p.correct.map((t, i) => ({ text: t, id: i })));
+          let placed = [], checked = false;
+          function draw() {
+            container.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;"><span style="font-size:13px; font-weight:800;">句型積木 ${idx + 1}/${SENTENCE_PUZZLES.length}（答對 ${score}）</span><span class="q-type-pill" style="margin:0;">${p.pattern}</span></div><p style="font-weight:700; margin:0 0 10px;">💡 ${p.hint}</p><div class="sentence-slot-area">${placed.length === 0 ? '<span style="color:var(--ink-muted); font-size:13px;">依序點擊下方積木排成句子</span>' : placed.map((it, pos) => `<button type="button" class="word-tile placed" data-rm="${pos}" ${checked ? 'disabled' : ''}>${it.text}</button>`).join('')}</div><div class="tile-bank">${bank.map((it, bi) => `<button type="button" class="word-tile" data-ad="${bi}" ${placed.some(x => x.id === it.id) || checked ? 'disabled' : ''}>${it.text}</button>`).join('')}</div><div id="sp-fb" class="feedback-box"></div><div class="quiz-footer">${!checked ? `<button class="btn-secondary" type="button" id="sp-clr" ${placed.length === 0 ? 'disabled' : ''}>↺ 清空</button><button class="btn-primary" type="button" id="sp-chk" ${placed.length !== p.correct.length ? 'disabled' : ''}>✓ 檢查</button>` : `<button class="btn-primary" type="button" id="sp-nxt">${idx + 1 < SENTENCE_PUZZLES.length ? '下一題 →' : '完成領獎 🏆'}</button>`}</div>`;
+            if (!checked) {
+              container.querySelectorAll('[data-ad]').forEach(b => b.addEventListener('click', () => { playSound('flip'); placed.push(bank[Number(b.dataset.ad)]); draw(); }));
+              container.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { playSound('flip'); placed.splice(Number(b.dataset.rm), 1); draw(); }));
+              const clr = document.getElementById('sp-clr'); if (clr) clr.addEventListener('click', () => { placed = []; draw(); });
+              const chk = document.getElementById('sp-chk'); if (chk) chk.addEventListener('click', () => { checked = true; const ok = placed.map(x => x.text).join('') === p.correct.join(''); if (ok) { score++; playSound('correct'); } else playSound('wrong'); draw(); const fb = document.getElementById('sp-fb'); fb.className = 'feedback-box show ' + (ok ? 'ok' : 'no'); fb.innerHTML = ok ? `<strong>✅ 完美組句！</strong>${p.explain}` : `<strong>💡 建議順序：</strong>${p.correct.join('')}（${p.explain}）`; });
+            } else {
+              document.getElementById('sp-nxt').addEventListener('click', () => { idx++; if (idx < SENTENCE_PUZZLES.length) renderP(); else { awardStageStars('stage4', score >= 4 ? 3 : 2); gainExp(65); playSound('fanfare'); container.innerHTML = `<div class="result-box"><h3>🎉 句型重組完成！答對 ${score}/${SENTENCE_PUZZLES.length} 題（+65 EXP）</h3><button class="btn-pine" type="button" id="sp-map">🧊 回 3D 方塊世界</button></div>`; document.getElementById('sp-map').addEventListener('click', () => showView('map')); } });
+            }
+          }
+          draw();
+        }
+        renderP();
+      }
+      function openStage5() {
+        const shell = openStageView('⑤ 終極頭目・寒夜巨熊（生火排序 & 閱讀素養決戰）');
+        shell.innerHTML = `<div class="sub-tabs"><button class="sub-tab active" type="button" data-st="order">📋 第一階段：生火六步驟破盾</button><button class="sub-tab" type="button" data-st="boss">🐻 第二階段：決戰寒夜巨熊</button></div><div id="st-p-order"></div><div id="st-p-boss" style="display:none;"></div>`;
+        buildFireOrderPanel(document.getElementById('st-p-order'), () => shell.querySelector('[data-st="boss"]').click());
+        renderMonsterBattle({ container: document.getElementById('st-p-boss'), monsterName: '寒夜巨熊 BOSS', monsterKey: 'bear', monsterHpMax: 130, monsterAtk: 20, questions: READING_QUESTIONS, stageKey: 'stage5', expReward: 110, questionCount: 6, onVictoryExtra: () => { if (clearedCount() === 7) showToast('🏆 七大關卡全制霸！快領取榮譽證書！'); } });
+        wireLocalTabs(shell);
+      }
+      function buildFireOrderPanel(container, onGoBoss) {
+        let cur = shuffle(FIRE_STEPS); if (cur.every((s, i) => s.id === i + 1)) [cur[0], cur[1]] = [cur[1], cur[0]];
+        let checked = false;
+        function draw() {
+          container.innerHTML = `<p style="margin:0 0 11px; font-size:14px; color:var(--ink-secondary);">用右側 <strong>↑ / ↓</strong> 排出布萊恩生火的正確順序，破解寒夜巨熊防禦！</p><div class="order-list">${cur.map((it, i) => `<div class="order-item ${checked ? (it.id === i + 1 ? 'right-pos' : 'wrong-pos') : ''}"><span class="order-badge">${i + 1}</span><div style="flex:1; font-size:14px; font-weight:600;">${it.text}</div><div style="display:flex; gap:5px;"><button type="button" class="arrow-btn" data-up="${i}" ${i === 0 || checked ? 'disabled' : ''}>↑</button><button type="button" class="arrow-btn" data-dn="${i}" ${i === cur.length - 1 || checked ? 'disabled' : ''}>↓</button></div></div>`).join('')}</div><div id="fo-fb" class="feedback-box"></div><div class="quiz-footer">${!checked ? '<button class="btn-primary" type="button" id="fo-chk">🔥 確認順序</button>' : '<button class="btn-secondary" type="button" id="fo-re">🔄 重排</button><button class="btn-primary" type="button" id="fo-boss">🐻 進入最終頭目戰 →</button>'}</div>`;
+          if (!checked) {
+            container.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.up); [cur[i - 1], cur[i]] = [cur[i], cur[i - 1]]; playSound('flip'); draw(); }));
+            container.querySelectorAll('[data-dn]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.dn); [cur[i + 1], cur[i]] = [cur[i], cur[i + 1]]; playSound('flip'); draw(); }));
+            document.getElementById('fo-chk').addEventListener('click', () => { checked = true; const okCnt = cur.filter((it, i) => it.id === i + 1).length; if (okCnt === 6) { playSound('fanfare'); gainExp(40); awardStageStars('stage5', 2); } else playSound('correct'); draw(); const fb = document.getElementById('fo-fb'); fb.className = 'feedback-box show ' + (okCnt === 6 ? 'ok' : 'no'); fb.innerHTML = okCnt === 6 ? '<strong>🎉 生火六部曲完全正確！獲得 +40 EXP！</strong>' : `<strong>💡 答對 ${okCnt}/6 個位置！</strong>綠色正確，可重排或直接挑戰巨熊！`; });
+          } else { document.getElementById('fo-re').addEventListener('click', () => buildFireOrderPanel(container, onGoBoss)); document.getElementById('fo-boss').addEventListener('click', onGoBoss); }
+        }
+        draw();
+      }
+
+      /* ================================================================
+         9. HUD, QUEST PANEL, QUICK LIST, READER & CONTROLS
+      ================================================================ */
+      function updateHudUI() {
+        const need = expNeeded(rpg.lv);
+        document.getElementById('hud-lv').textContent = 'LV.' + rpg.lv;
+        document.getElementById('hud-atk').textContent = String(heroAtk());
+        document.getElementById('hud-stars').textContent = `★ ${totalStars()}/21`;
+        document.getElementById('hud-hp-txt').textContent = `${rpg.hp} / ${rpg.maxHp}`;
+        document.getElementById('hud-hp-bar').style.width = `${(rpg.hp / rpg.maxHp) * 100}%`;
+        document.getElementById('hud-sp-txt').textContent = `${rpg.sp} / ${rpg.maxSp}`;
+        document.getElementById('hud-sp-bar').style.width = `${(rpg.sp / rpg.maxSp) * 100}%`;
+        document.getElementById('hud-exp-txt').textContent = `${rpg.exp} / ${need}`;
+        document.getElementById('hud-exp-bar').style.width = `${Math.min(100, (rpg.exp / need) * 100)}%`;
+        document.getElementById('hud-berries').textContent = String(rpg.berries);
+        document.getElementById('hud-bandages').textContent = String(rpg.bandages);
+        document.getElementById('runner-best-txt').textContent = String(rpg.runnerBest || 0);
+        document.getElementById('btn-toggle-sound').textContent = rpg.soundOn ? '🔊' : '🔇';
+        document.getElementById('btn-open-cert-side').style.display = clearedCount() >= 6 ? 'inline-flex' : 'none';
+        document.getElementById('cert-lv').textContent = String(rpg.lv);
+        document.getElementById('cert-stars').textContent = String(totalStars());
+        document.getElementById('cert-hw').textContent = String(Object.keys(rpg.hwDone).length);
+      }
+
+      function renderLog() { const box = document.getElementById('adventure-log'); box.innerHTML = rpg.logs.slice(-6).map(l => `<div>${l}</div>`).join(''); box.scrollTop = box.scrollHeight; }
+
+      function renderQuestList() {
+        const list = document.getElementById('side-quest-list');
+        const items = [
+          { id: 'runner', icon: '⚡', name: '3D 極速閃電跑酷', stars: rpg.stars.runner },
+          { id: 'firesim', icon: '🔥', name: '布萊恩實境生火', stars: rpg.stars.firesim },
+          { id: 'handwriting', icon: '✍️', name: '沙地 19 生字手寫', badge: `${Object.keys(rpg.hwDone).length}/19`, done: Object.keys(rpg.hwDone).length >= 5 },
+          { id: 'stage1', icon: '🦔', name: '① 暗夜豪豬王（生字）', stars: rpg.stars.stage1 },
+          { id: 'stage2', icon: '🌿', name: '② 白樺林（詞語翻牌）', stars: rpg.stars.stage2 },
+          { id: 'stage3', icon: '🔥', name: '③ 成語火精靈（成語）', stars: rpg.stars.stage3 },
+          { id: 'stage4', icon: '🪵', name: '④ 枯枝木偶獸（句型）', stars: rpg.stars.stage4 },
+          { id: 'stage5', icon: '🐻', name: '⑤ 寒夜巨熊（閱讀）', stars: rpg.stars.stage5 }
+        ];
+        list.innerHTML = items.map(it => {
+          const isCleared = typeof it.stars === 'number' ? it.stars > 0 : it.done;
+          const right = typeof it.stars === 'number'
+            ? `<span class="q-stars">${[1, 2, 3].map(n => n <= it.stars ? '<span class="lit">★</span>' : '★').join('')}</span>`
+            : `<span style="font-size:12px; font-weight:800; color:var(--pine-700);">${it.badge}</span>`;
+          return `<button type="button" class="quest-row ${isCleared ? 'cleared' : ''}" data-walk="${it.id}"><span style="font-size:12.5px; font-weight:800;">${it.icon} ${it.name}</span>${right}</button>`;
+        }).join('');
+        list.querySelectorAll('[data-walk]').forEach(b => b.addEventListener('click', () => walkToPoi(b.dataset.walk)));
+      }
+
+      function renderQuickStages() {
+        const grid = document.getElementById('quick-stage-grid');
+        const cards = [
+          { title: '⚡ 3D 方塊荒野・極速閃電跑酷', desc: '三車道高速衝刺！跳躍閃避豪豬與滾木，全速衝破 3D 語文傳送門觸發渦輪加速！', act: () => showView('runner') },
+          { title: '🔥 布萊恩實境生火模擬器', desc: '親手挑白樺樹皮、抓準時機敲黑岩、按住輕柔吹氣供氧、先細枝後粗木餵食火焰！', act: () => showView('firesim') },
+          { title: '✍️ 湖畔沙地・19生字手寫練功臺', desc: '米字格描紅／臨摹／默寫，系統智慧評分領 EXP 與覆盆子。', act: () => showView('handwriting') },
+          { title: '🦔 第一關・暗夜豪豬王（生字注音）', desc: '19 生字全收錄，攻克自怨自艾、頭枕、剝離多音字與部首。', act: openStage1 },
+          { title: '🌿 第二關・白樺樹林（詞語翻牌＋填空）', desc: '17 組課本核心語詞翻牌記憶與情境實戰。', act: openStage2 },
+          { title: '🔥 第三關・成語火精靈（成語圖鑑＋戰鬥）', desc: '14 則本課與生字延伸成語完整解析與實戰對決。', act: openStage3 },
+          { title: '🪵 第四關・枯枝木偶獸（句型重組＋修辭）', desc: '五大複句積木重組＋諧音雙關、擬人、譬喻辨析。', act: openStage4 },
+          { title: '🐻 第五關・寒夜巨熊（生火排序＋閱讀素養）', desc: '生火六部曲排序破盾＋PIRLS 四層次閱讀理解。', act: openStage5 }
+        ];
+        grid.innerHTML = cards.map((c, i) => `<article class="info-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;"><div><h3 style="margin:0 0 5px; font-size:16px;">${c.title}</h3><p style="margin:0; font-size:13px; color:var(--ink-secondary);">${c.desc}</p></div><div><button class="btn-pine" type="button" data-qidx="${i}">立即前往 →</button></div></article>`).join('');
+        grid.querySelectorAll('[data-qidx]').forEach(b => b.addEventListener('click', () => cards[Number(b.dataset.qidx)].act()));
+      }
+
+      const charMap = {}; CHARS.forEach(c => { charMap[c.char] = c; });
+      function buildReader() {
+        const box = document.getElementById('reader-content');
+        box.innerHTML = LESSON_PARAGRAPHS.map(p => { let out = ''; for (const ch of p.text) out += charMap[ch] ? `<span class="hl-char" data-ch="${ch}" tabindex="0" role="button">${ch}</span>` : ch; return `<p style="margin:0 0 12px; ${p.preface ? 'background:var(--bg-pine-soft); padding:12px; border-radius:10px; font-size:14px;' : 'text-indent:2em;'}">${out}</p>`; }).join('');
+        const pop = document.getElementById('reader-popover'), popTxt = document.getElementById('reader-popover-text');
+        box.querySelectorAll('.hl-char').forEach(el => el.addEventListener('click', () => { const c = charMap[el.dataset.ch]; playSound('flip'); speakZh(c.char); popTxt.innerHTML = `<strong style="font-size:18px; color:#F9C74F;">${c.char}</strong> [${c.zhuyin}]・${c.radical}・${c.words}（${c.note}）`; pop.classList.add('show'); }));
+      }
+
+      function showView(name) {
+        if (name !== 'runner') runner.active = false;
+        ['map', 'runner', 'firesim', 'handwriting', 'stages', 'stage'].forEach(v => {
+          document.getElementById('view-' + v).classList.toggle('active', v === name);
+        });
+        document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === name));
+        if (name === 'runner' && !runner.active) document.getElementById('runner-overlay').style.display = 'flex';
+        if (name === 'handwriting') selectHwChar();
+        if (name === 'firesim') resetFireSim();
+        if (name === 'stages') renderQuickStages();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function bindAllEvents() {
+        document.getElementById('btn-brand-map').addEventListener('click', () => showView('map'));
+        document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => showView(b.dataset.nav)));
+        document.getElementById('btn-launch-runner-shortcut').addEventListener('click', () => showView('runner'));
+
+        // Camera 1st / 3rd person toggle
+        document.getElementById('btn-cam-mode').addEventListener('click', e => {
+          vPlayer.firstPerson = !vPlayer.firstPerson;
+          playSound('flip');
+          e.currentTarget.textContent = vPlayer.firstPerson ? '👁 第一人稱 3D' : '👁 第三人稱 3D';
+        });
+
+        // Mouse/Touch grab-drag on 3D Voxel Canvas to rotate camera 360° (world tracks cursor naturally)
+        let dragActive = false, lastDragX = 0;
+        vCanvas.addEventListener('pointerdown', e => { dragActive = true; lastDragX = e.clientX; vCanvas.setPointerCapture(e.pointerId); });
+        vCanvas.addEventListener('pointermove', e => {
+          if (!dragActive) return;
+          const dx = e.clientX - lastDragX;
+          lastDragX = e.clientX;
+          vPlayer.yaw -= dx * 0.0075;
+        });
+        vCanvas.addEventListener('pointerup', () => { dragActive = false; });
+        vCanvas.addEventListener('pointercancel', () => { dragActive = false; });
+
+        // On-screen 3D movement controls
+        document.querySelectorAll('[data-vkey]').forEach(btn => {
+          const k = btn.dataset.vkey;
+          if (k === 'jump') {
+            btn.addEventListener('click', () => { if (vPlayer.y <= 0.02) { vPlayer.vy = 0.34; playSound('jump'); } });
+            return;
+          }
+          const on = e => { e.preventDefault(); vInput[k] = true; };
+          const off = () => { vInput[k] = false; };
+          btn.addEventListener('pointerdown', on); btn.addEventListener('pointerup', off); btn.addEventListener('pointerleave', off); btn.addEventListener('pointercancel', off);
+        });
+
+        document.getElementById('btn-interact').addEventListener('click', () => { if (currentNearby) triggerPoi(currentNearby); });
+        document.getElementById('btn-quick-camp').addEventListener('click', () => walkToPoi('camp'));
+
+        // Runner controls (buttons + top start button + click left/mid/right on canvas!)
+        document.getElementById('btn-start-runner').addEventListener('click', startRunnerGame);
+        document.getElementById('btn-start-runner-top').addEventListener('click', startRunnerGame);
+        document.getElementById('btn-run-left').addEventListener('pointerdown', e => { e.preventDefault(); runnerMoveLane(-1); });
+        document.getElementById('btn-run-right').addEventListener('pointerdown', e => { e.preventDefault(); runnerMoveLane(1); });
+        document.getElementById('btn-run-jump').addEventListener('pointerdown', e => { e.preventDefault(); runnerJump(); });
+        rCanvas.addEventListener('pointerdown', e => {
+          if (!runner.active) return;
+          const rect = rCanvas.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width;
+          if (relX < 0.33) runner.lane = -1;
+          else if (relX > 0.67) runner.lane = 1;
+          else runner.lane = 0;
+          playSound('flip');
+        });
+
+        // Healing bag
+        document.getElementById('btn-eat-berry').addEventListener('click', () => { if (rpg.berries <= 0) { showToast('🫐 覆盆子用完囉！'); return; } if (healHero(35, '吃下覆盆子')) { rpg.berries -= 1; writeSave(); updateHudUI(); } });
+        document.getElementById('btn-use-bandage').addEventListener('click', () => { if (rpg.bandages <= 0) { showToast('🩹 沒有繃帶囉！'); return; } if (healHero(55, '使用樺樹皮繃帶')) { rpg.bandages -= 1; writeSave(); updateHudUI(); } });
+
+        // Global Keyboard
+        window.addEventListener('keydown', e => {
+          if (e.target.tagName === 'INPUT') return;
+          if (document.getElementById('view-runner').classList.contains('active')) {
+            if (!runner.active && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); startRunnerGame(); return; }
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); runnerMoveLane(-1); }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); runnerMoveLane(1); }
+            if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); runnerJump(); }
+            return;
+          }
+          if (document.getElementById('view-firesim').classList.contains('active') && e.key === ' ') {
+            e.preventDefault();
+            if (sim.step === 2) performHatchetStrike();
+            if (sim.step === 3 && !sim.blowing) { sim.blowing = true; const b = document.getElementById('btn-sim-blow'); if (b) b.classList.add('blowing'); }
+            return;
+          }
+          if (!document.getElementById('view-map').classList.contains('active')) return;
+          if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') { vInput.fwd = true; e.preventDefault(); }
+          if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') { vInput.back = true; e.preventDefault(); }
+          if (e.key === 'a' || e.key === 'A') vInput.left = true;
+          if (e.key === 'd' || e.key === 'D') vInput.right = true;
+          if (e.key === 'q' || e.key === 'Q' || e.key === 'ArrowLeft') { vInput.rotL = true; e.preventDefault(); }
+          if (e.key === 'e' || e.key === 'E' || e.key === 'ArrowRight') { vInput.rotR = true; e.preventDefault(); }
+          if (e.key === 'Shift') vInput.sprint = true;
+          if (e.key === ' ') { e.preventDefault(); if (vPlayer.y <= 0.02) { vPlayer.vy = 0.34; playSound('jump'); } }
+          if (e.key === 'Enter' && currentNearby) { e.preventDefault(); triggerPoi(currentNearby); }
+        });
+        window.addEventListener('keyup', e => {
+          if (e.key === ' ' && sim.blowing) { sim.blowing = false; const b = document.getElementById('btn-sim-blow'); if (b) b.classList.remove('blowing'); }
+          if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') vInput.fwd = false;
+          if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') vInput.back = false;
+          if (e.key === 'a' || e.key === 'A') vInput.left = false;
+          if (e.key === 'd' || e.key === 'D') vInput.right = false;
+          if (e.key === 'q' || e.key === 'Q' || e.key === 'ArrowLeft') vInput.rotL = false;
+          if (e.key === 'e' || e.key === 'E' || e.key === 'ArrowRight') vInput.rotR = false;
+          if (e.key === 'Shift') vInput.sprint = false;
+        });
+
+        // Handwriting controls
+        document.querySelectorAll('[data-hw-mode]').forEach(b => b.addEventListener('click', () => { hwMode = b.dataset.hwMode; document.querySelectorAll('[data-hw-mode]').forEach(x => x.classList.toggle('active', x === b)); playSound('flip'); selectHwChar(); }));
+        document.getElementById('btn-hw-speak').addEventListener('click', () => { const c = CHARS[hwIndex]; speakZh(`${c.char}，${c.words.split('、')[0].replace(/\(.*?\)/g, '')}`); });
+        document.getElementById('btn-hw-undo').addEventListener('click', () => { hwStrokes.pop(); redrawUserStrokes(); playSound('flip'); });
+        document.getElementById('btn-hw-clear').addEventListener('click', () => { hwStrokes = []; redrawUserStrokes(); playSound('flip'); });
+        document.getElementById('btn-hw-grade').addEventListener('click', gradeHandwriting);
+        document.getElementById('btn-hw-next').addEventListener('click', () => { hwIndex = (hwIndex + 1) % CHARS.length; playSound('flip'); selectHwChar(); });
+
+        document.getElementById('btn-toggle-sound').addEventListener('click', () => { rpg.soundOn = !rpg.soundOn; writeSave(); updateHudUI(); if (rpg.soundOn) playSound('flip'); });
+
+        let readingTts = false;
+        const rModal = document.getElementById('modal-reader');
+        const closeReader = () => { rModal.classList.remove('open'); if (readingTts && 'speechSynthesis' in window) { window.speechSynthesis.cancel(); readingTts = false; document.getElementById('btn-tts-read').textContent = '🔊 朗讀課文'; } };
+        document.getElementById('btn-open-reader').addEventListener('click', () => rModal.classList.add('open'));
+        document.getElementById('btn-close-reader').addEventListener('click', closeReader);
+        rModal.addEventListener('click', e => { if (e.target === rModal) closeReader(); });
+        document.getElementById('btn-close-popover').addEventListener('click', () => document.getElementById('reader-popover').classList.remove('show'));
+        document.getElementById('btn-tts-read').addEventListener('click', () => {
+          const btn = document.getElementById('btn-tts-read'); if (!('speechSynthesis' in window)) return;
+          if (readingTts) { window.speechSynthesis.cancel(); readingTts = false; btn.textContent = '🔊 朗讀課文'; }
+          else { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(LESSON_PARAGRAPHS.map(p => p.text).join(' ')); u.lang = 'zh-TW'; u.rate = 0.95; u.onend = () => { readingTts = false; btn.textContent = '🔊 朗讀課文'; }; readingTts = true; btn.textContent = '⏹ 停止朗讀'; window.speechSynthesis.speak(u); }
+        });
+
+        const cModal = document.getElementById('modal-cert');
+        document.getElementById('btn-open-cert-side').addEventListener('click', () => cModal.classList.add('open'));
+        document.getElementById('btn-close-cert').addEventListener('click', () => cModal.classList.remove('open'));
+        cModal.addEventListener('click', e => { if (e.target === cModal) cModal.classList.remove('open'); });
+
+        document.getElementById('btn-reset-save').addEventListener('click', () => {
+          rpg = defaultState(); writeSave(); updateHudUI(); renderQuestList(); renderLog(); buildHwPicker();
+          showToast('🔄 RPG 冒險存檔已重置！'); showView('map');
+        });
+      }
+
+      loadSave();
+      buildReader();
+      bindAllEvents();
+      updateHudUI();
+      renderQuestList();
+      renderLog();
+      selectHwChar();
+      resetFireSim();
+      voxelLoop();
+      updateAndDrawRunner();
+      updateAndDrawFireSim();
+    })();
+  </script>
+</body>
+</html>
